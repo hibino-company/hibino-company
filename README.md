@@ -1,4 +1,4 @@
-#ひびのカンパニー（HIBINO COMPANY）
+# ひびのカンパニー（HIBINO COMPANY）
 
 **概要**
 
