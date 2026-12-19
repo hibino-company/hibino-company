@@ -11,7 +11,6 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { createTask, getAllTasks, setTaskCompleted } from '@/lib/database/tasks';
 import type { Task, TaskCategory } from '@/types/task';
 
@@ -20,6 +19,45 @@ const CATEGORY_COLORS: Record<TaskCategory, { background: string; text: string }
   other: { background: '#DCEBFF', text: '#28558A' },
 };
 
+
+const WHEEL_ITEM_HEIGHT = 42;
+
+type WheelColumnProps = {
+  values: number[];
+  selectedValue: number;
+  suffix: string;
+  onSelect: (value: number) => void;
+};
+
+function WheelColumn({ values, selectedValue, suffix, onSelect }: WheelColumnProps) {
+  const selectedIndex = Math.max(0, values.indexOf(selectedValue));
+  return (
+    <View style={styles.wheelColumn}>
+      <ScrollView
+        key={`${suffix}-${selectedValue}`}
+        showsVerticalScrollIndicator={false}
+        snapToInterval={WHEEL_ITEM_HEIGHT}
+        decelerationRate="fast"
+        contentContainerStyle={styles.wheelContent}
+        contentOffset={{ x: 0, y: selectedIndex * WHEEL_ITEM_HEIGHT }}
+        onMomentumScrollEnd={(event) => {
+          const index = Math.round(event.nativeEvent.contentOffset.y / WHEEL_ITEM_HEIGHT);
+          const value = values[Math.max(0, Math.min(values.length - 1, index))];
+          if (value !== undefined) onSelect(value);
+        }}
+      >
+        {values.map((value) => (
+          <View key={value} style={styles.wheelItem}>
+            <Text style={[styles.wheelText, value === selectedValue && styles.wheelSelectedText]}>
+              {value}{suffix}
+            </Text>
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function RecordsScreen() {
   const router = useRouter();
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -27,7 +65,9 @@ export default function RecordsScreen() {
   const [category, setCategory] = useState<TaskCategory>('housework');
   const [dueDate, setDueDate] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [pickerDate, setPickerDate] = useState(new Date());
+  const [pickerYear, setPickerYear] = useState(new Date().getFullYear());
+  const [pickerMonth, setPickerMonth] = useState(new Date().getMonth() + 1);
+  const [pickerDay, setPickerDay] = useState(new Date().getDate());
   const [memo, setMemo] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -51,14 +91,21 @@ export default function RecordsScreen() {
   };
 
   const openDatePicker = () => {
-    if (dueDate) {
-      const [year, month, day] = dueDate.split('-').map(Number);
-      setPickerDate(new Date(year, month - 1, day));
-    } else {
-      setPickerDate(new Date());
-    }
+    const initial = dueDate
+      ? new Date(`${dueDate}T00:00:00`)
+      : new Date();
+    setPickerYear(initial.getFullYear());
+    setPickerMonth(initial.getMonth() + 1);
+    setPickerDay(initial.getDate());
     setShowDatePicker(true);
   };
+
+  const daysInPickerMonth = new Date(pickerYear, pickerMonth, 0).getDate();
+  const safePickerDay = Math.min(pickerDay, daysInPickerMonth);
+  const currentYear = new Date().getFullYear();
+  const yearOptions = Array.from({ length: 31 }, (_, index) => currentYear - 10 + index);
+  const monthOptions = Array.from({ length: 12 }, (_, index) => index + 1);
+  const dayOptions = Array.from({ length: daysInPickerMonth }, (_, index) => index + 1);
 
   const handleAddTask = async () => {
     if (!title.trim()) {
@@ -110,22 +157,26 @@ export default function RecordsScreen() {
         <View style={styles.modalBackdrop}>
           <View style={styles.dateModal}>
             <Text style={styles.dateModalTitle}>期限を選択</Text>
-            <DateTimePicker
-              value={pickerDate}
-              mode="date"
-              display="spinner"
-              onChange={(_, selectedDate) => {
-                if (selectedDate) setPickerDate(selectedDate);
-              }}
-              style={styles.datePicker}
-            />
+            <Text style={styles.datePreview}>
+              {pickerYear}年 {String(pickerMonth).padStart(2, '0')}月 {String(safePickerDay).padStart(2, '0')}日
+            </Text>
+            <View style={styles.wheelLabels}>
+              <Text style={styles.wheelLabel}>年</Text>
+              <Text style={styles.wheelLabel}>月</Text>
+              <Text style={styles.wheelLabel}>日</Text>
+            </View>
+            <View style={styles.wheelsRow}>
+              <WheelColumn values={yearOptions} selectedValue={pickerYear} suffix="" onSelect={setPickerYear} />
+              <WheelColumn values={monthOptions} selectedValue={pickerMonth} suffix="" onSelect={(value) => { setPickerMonth(value); setPickerDay((day) => Math.min(day, new Date(pickerYear, value, 0).getDate())); }} />
+              <WheelColumn values={dayOptions} selectedValue={safePickerDay} suffix="" onSelect={setPickerDay} />
+            </View>
             <View style={styles.dateModalActions}>
               <Pressable onPress={() => setShowDatePicker(false)} style={styles.cancelDateButton}>
                 <Text style={styles.cancelDateText}>キャンセル</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
-                  setDueDate(formatDate(pickerDate));
+                  setDueDate(formatDate(new Date(pickerYear, pickerMonth - 1, safePickerDay)));
                   setShowDatePicker(false);
                 }}
                 style={styles.confirmDateButton}
@@ -267,7 +318,15 @@ const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
   dateModal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 30 },
   dateModalTitle: { color: '#29251D', fontSize: 17, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
-  datePicker: { height: 190, alignSelf: 'stretch' },
+  datePreview: { color: '#29251D', fontSize: 18, fontWeight: '800', textAlign: 'center', marginVertical: 8 },
+  wheelLabels: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 12 },
+  wheelLabel: { width: '33.33%', color: '#8A7440', fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  wheelsRow: { flexDirection: 'row', height: 168, overflow: 'hidden', position: 'relative' },
+  wheelColumn: { width: '33.33%', height: 168, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#E9DFC9' },
+  wheelContent: { paddingVertical: 63 },
+  wheelItem: { height: WHEEL_ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  wheelText: { color: '#9A927F', fontSize: 17 },
+  wheelSelectedText: { color: '#29251D', fontSize: 21, fontWeight: '800' },
   dateModalActions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 12, marginTop: 12 },
   cancelDateButton: { paddingHorizontal: 14, paddingVertical: 12 },
   cancelDateText: { color: '#75633B', fontSize: 14, fontWeight: '700' },
