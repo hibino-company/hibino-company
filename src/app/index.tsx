@@ -649,10 +649,10 @@ const styles = StyleSheet.create({
   // ホワイトボードの表示領域。モニターの下、家具より手前に固定する。
   boardWrap: {
     position: 'absolute',
-    left: '13%',
-    top: '28%',
-    width: '74%',
-    height: '35%',
+    left: '17%',
+    top: '25%',
+    width: '66%',
+    height: '36%',
     zIndex: 8,
     elevation: 8,
     alignItems: 'center',
