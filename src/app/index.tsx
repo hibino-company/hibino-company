@@ -83,16 +83,44 @@ function StickyTask({ task, index, onRemove, showDate }: {
   showDate: boolean;
 }) {
   const drag = useRef(new Animated.ValueXY()).current;
+  const scaleX = useRef(new Animated.Value(1)).current;
+  const scaleY = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
+  const rotation = useRef(new Animated.Value(0)).current;
+  const isRemoving = useRef(false);
+
+  const crumpleIntoTrash = useCallback(() => {
+    if (isRemoving.current) return;
+    isRemoving.current = true;
+    Animated.sequence([
+      Animated.parallel([
+        Animated.timing(scaleX, { toValue: 0.72, duration: 100, useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.62, duration: 100, useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 1, duration: 100, useNativeDriver: true }),
+      ]),
+      Animated.parallel([
+        Animated.timing(scaleX, { toValue: 0.12, duration: 260, useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.12, duration: 260, useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 4, duration: 260, useNativeDriver: true }),
+        Animated.timing(drag, { toValue: { x: 34, y: 82 }, duration: 260, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0, duration: 260, useNativeDriver: true }),
+      ]),
+    ]).start(({ finished }) => {
+      if (finished) onRemove();
+    });
+  }, [drag, onRemove, opacity, rotation, scaleX, scaleY]);
+
   const responder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
       Math.abs(gesture.dx) + Math.abs(gesture.dy) > 8,
     onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_event, gesture) => {
-      drag.setValue({ x: gesture.dx, y: gesture.dy });
+      if (!isRemoving.current) drag.setValue({ x: gesture.dx, y: gesture.dy });
     },
     onPanResponderRelease: (_event, gesture) => {
+      if (isRemoving.current) return;
       if (gesture.dy > 24 && gesture.dx > -55) {
-        onRemove();
+        crumpleIntoTrash();
       } else {
         Animated.spring(drag, {
           toValue: { x: 0, y: 0 },
@@ -102,17 +130,34 @@ function StickyTask({ task, index, onRemove, showDate }: {
         }).start();
       }
     },
-  }), [drag, onRemove]);
+  }), [crumpleIntoTrash, drag]);
+
+  const rotate = rotation.interpolate({
+    inputRange: [0, 1, 4],
+    outputRange: ['0deg', '12deg', '70deg'],
+  });
 
   return (
     <Animated.View
       {...responder.panHandlers}
-      style={[{ flex: 1, transform: drag.getTranslateTransform() }]}
+      style={[
+        { flex: 1 },
+        {
+          opacity,
+          transform: [
+            ...drag.getTranslateTransform(),
+            { perspective: 500 },
+            { rotate },
+            { scaleX },
+            { scaleY },
+          ],
+        },
+      ]}
     >
       <Pressable
         onPress={(event) => {
           event.stopPropagation();
-          onRemove();
+          crumpleIntoTrash();
         }}
         style={[styles.boardStickyNote, styles['boardStickyNote' + ((index % 4) + 1)]]}
       >
@@ -183,7 +228,7 @@ function Whiteboard() {
                 />
               ))}
             </View>
-            <View style={styles.boardTrash}><Text style={styles.boardTrashGlyph}>🗑️</Text></View>
+            <View pointerEvents="none" style={styles.boardTrash}><Text style={styles.boardTrashGlyph}>🗑️</Text></View>
             <Text style={styles.boardHint}>付箋をタップするとゴミ箱へ移動</Text>
           </Animated.View>
         </Pressable>
@@ -822,20 +867,14 @@ const styles = StyleSheet.create({
   },
   boardTrash: {
     position: 'absolute',
-    right: 5,
-    bottom: 3,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#E8D8C8',
-    borderWidth: 1.5,
-    borderColor: '#A98255',
+    right: 3,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
     elevation: 5,
   },
-  boardTrashGlyph: { fontSize: 19 },
+  boardTrashGlyph: { fontSize: 25 },
   boardStickyPin: {
     position: 'absolute',
     top: 3,
