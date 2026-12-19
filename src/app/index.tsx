@@ -34,7 +34,7 @@ const STAFF_SEATS = [
   { id: 'front-1', staffLeft: '11%', staffTop: '78%', scale: 1.05, staff: 2 },
   { id: 'front-2', staffLeft: '44%', staffTop: '78%', scale: 1.05, staff: 3 },
   { id: 'front-3', staffLeft: '77%', staffTop: '78%', scale: 1.05, staff: null },
-] as const;;
+] as const;
 
 const STAFF = [
   { id: 'secretary', label: '秘書', color: COLORS.lavender, tap: '本日もよろしくお願いいたします。', pinch: '少しびっくりしました。' },
@@ -175,11 +175,10 @@ function Whiteboard() {
   );
 }
 
-// 重なり順：統合背景（椅子を含む）→社員→机。モニターとホワイトボードは前面に配置。
-function OfficeScene({ width }: { width: number }) {
+// 社員は奥の机より手前、手前の椅子・机より奥に配置する。
+function OfficeStaffLayer({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
-      {/* 背景と机は同じ親・同じサイズ・同じcover条件で表示する。 */}
       {/* 先に社員を全員描画。椅子は統合背景に含まれるため個別画像を置かない。 */}
       {STAFF_SEATS.map((desk, index) => {
         const character = desk.staff === null ? null : STAFF[desk.staff];
@@ -212,6 +211,14 @@ function OfficeScene({ width }: { width: number }) {
         );
       })}
 
+    </View>
+  );
+}
+
+// モニターとホワイトボードは、すべての家具画像より手前に配置する。
+function OfficeForeground() {
+  return (
+    <View style={styles.officeFrame}>
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
       <View style={styles.monitor}>
         <View pointerEvents="none" style={styles.monitorFrame} />
@@ -277,7 +284,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
-        {/* 5枚の画像を指定順に、同じ画面全体サイズ・余白なしで重ねる。 */}
+        {/* 背景 → 奥の椅子 → 奥の机 → 社員 → 手前の椅子 → 手前の机 の順に重ねる。 */}
         <Image
           source={require('@/assets/images/背景.png')}
           resizeMode="cover"
@@ -296,6 +303,9 @@ export default function HomeScreen() {
           style={[styles.screenLayerImage, styles.layer3]}
           pointerEvents="none"
         />
+        <View style={styles.main}>
+          <OfficeStaffLayer width={width} />
+        </View>
         <Image
           source={require('@/assets/images/手前の椅子.png')}
           resizeMode="cover"
@@ -308,8 +318,8 @@ export default function HomeScreen() {
           style={[styles.screenLayerImage, styles.layer5]}
           pointerEvents="none"
         />
-        <View style={styles.main}>
-          <OfficeScene width={width} />
+        <View pointerEvents="box-none" style={styles.officeForeground}>
+          <OfficeForeground />
         </View>
         <BottomNavigation />
       </View>
@@ -326,7 +336,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 4枚すべて同じ画面全体の領域に配置。余白・paddingなし。
+  // 5枚すべて同じ画面全体の領域に配置。余白・paddingなし。
   screenLayerImage: {
     position: 'absolute',
     top: 0,
@@ -339,8 +349,16 @@ const styles = StyleSheet.create({
   layer1: { zIndex: 0 },
   layer2: { zIndex: 1 },
   layer3: { zIndex: 2 },
-  layer4: { zIndex: 3 },
-  layer5: { zIndex: 4 },
+  layer4: { zIndex: 4 },
+  layer5: { zIndex: 5 },
+  officeForeground: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 66,
+    left: 0,
+    zIndex: 6,
+  },
   header: {
     zIndex: 6,
     minHeight: 62,
@@ -372,7 +390,7 @@ const styles = StyleSheet.create({
     minHeight: 0,
     paddingHorizontal: 0,
     position: 'relative',
-    zIndex: 2,
+    zIndex: 3,
   },
   greetingRow: {
     flexDirection: 'row',
