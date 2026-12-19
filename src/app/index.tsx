@@ -245,10 +245,12 @@ function Whiteboard() {
                 />
               ))}
             </View>
-            <View pointerEvents="none" style={styles.boardTrash}><Text style={styles.boardTrashGlyph}>🗑️</Text></View>
             <Text style={styles.boardHint}>付箋をタップするとゴミ箱へ移動</Text>
           </Animated.View>
         </Pressable>
+      </View>
+      <View pointerEvents="none" style={styles.boardTrash}>
+        <Text style={styles.boardTrashGlyph}>🗑️</Text>
       </View>
     </View>
   );
@@ -884,8 +886,8 @@ const styles = StyleSheet.create({
   },
   boardTrash: {
     position: 'absolute',
-    right: 3,
-    bottom: -170,
+    right: -24,
+    bottom: -105,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
