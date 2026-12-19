@@ -308,7 +308,6 @@ export default function HomeScreen() {
           style={[styles.screenLayerImage, styles.layer5]}
           pointerEvents="none"
         />
-        <Header />
         <View style={styles.main}>
           <OfficeScene width={width} />
         </View>
@@ -441,6 +440,7 @@ const styles = StyleSheet.create({
   monitor: {
     position: 'absolute',
     left: '10%',
+    top: '3%',
     width: '80%',
     aspectRatio: 2.65,
     transform: [{ translateY: -16 }],
