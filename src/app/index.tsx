@@ -498,8 +498,8 @@ const styles = StyleSheet.create({
     left: 0,
     backgroundColor: '#343B42',
     borderColor: '#20262B',
-    borderWidth: 5,
-    borderRadius: 12,
+    borderWidth: 2,
+    borderRadius: 10,
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 5,
@@ -520,16 +520,16 @@ const styles = StyleSheet.create({
   },
   monitorPanelTitle: {
     color: '#263746',
-    fontSize: 8,
-    lineHeight: 10,
+    fontSize: 10,
+    lineHeight: 13,
     fontWeight: '800',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   monitorMessages: {
     flex: 1,
     justifyContent: 'center',
-    gap: 3,
-    paddingRight: 48,
+    gap: 5,
+    paddingRight: 52,
   },
   monitorMessageRow: {
     flexDirection: 'row',
@@ -538,8 +538,8 @@ const styles = StyleSheet.create({
   },
   monitorSecretaryName: {
     color: '#78618F',
-    fontSize: 7,
-    lineHeight: 10,
+    fontSize: 9,
+    lineHeight: 12,
     fontWeight: '800',
   },
   monitorAdvisorName: {
@@ -551,15 +551,15 @@ const styles = StyleSheet.create({
   monitorMessage: {
     color: '#263746',
     flex: 1,
-    fontSize: 7,
-    lineHeight: 10,
+    fontSize: 9,
+    lineHeight: 12,
     fontWeight: '600',
   },
   monitorSubMessage: {
     color: '#263746',
     flex: 1,
-    fontSize: 7,
-    lineHeight: 10,
+    fontSize: 9,
+    lineHeight: 12,
   },
   monitorActions: {
     position: 'absolute',
