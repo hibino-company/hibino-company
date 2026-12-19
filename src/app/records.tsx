@@ -148,7 +148,8 @@ export default function RecordsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>\n      <Modal
+    <SafeAreaView style={styles.safeArea}>
+      <Modal
         visible={showDatePicker}
         transparent
         animationType="slide"
