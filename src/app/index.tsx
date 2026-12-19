@@ -314,12 +314,10 @@ const styles = StyleSheet.create({
   // 背景画像をヘッダーからオフィス下部まで画面全体に表示する。
   screenBackground: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
+    top: '1%',
+    left: '1%',
+    width: '98%',
+    height: '98%',
   },
   // 背景と机を親領域いっぱいに表示し、外側に余白を作らない。
   officeLayerImage: {
