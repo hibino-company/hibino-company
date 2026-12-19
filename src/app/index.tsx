@@ -215,13 +215,6 @@ function OfficeScene({ width }: { width: number }) {
         );
       })}
 
-      {/* 6席分がまとまった机画像は、複製せず1枚だけ表示する。 */}
-      <Image
-        source={require('@/assets/images/机.png')}
-        resizeMode="cover"
-        style={styles.officeLayerImage}
-      />
-
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
       <View style={styles.monitor}>
         <View pointerEvents="none" style={styles.monitorFrame} />
@@ -296,6 +289,12 @@ export default function HomeScreen() {
         <View style={styles.main}>
           <OfficeScene width={width} />
         </View>
+        <Image
+          source={require('@/assets/images/机.png')}
+          resizeMode="cover"
+          style={styles.screenDesk}
+          pointerEvents="none"
+        />
         <BottomNavigation />
       </View>
     </SafeAreaView>
@@ -314,10 +313,23 @@ const styles = StyleSheet.create({
   // 背景画像をヘッダーからオフィス下部まで画面全体に表示する。
   screenBackground: {
     position: 'absolute',
-    top: '1%',
-    left: '1%',
-    width: '98%',
-    height: '98%',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
+  // 背景と机は同じ画面全体の領域・同じ寸法で重ね、余白を作らない。
+  screenDesk: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    zIndex: 2,
   },
   // 背景と机を親領域いっぱいに表示し、外側に余白を作らない。
   officeLayerImage: {
@@ -330,6 +342,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   header: {
+    zIndex: 3,
     minHeight: 62,
     paddingHorizontal: 20,
     paddingTop: 5,
@@ -620,6 +633,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   bottomNav: {
+    zIndex: 3,
     minHeight: 66,
     paddingTop: 6,
     paddingBottom: 3,
