@@ -182,6 +182,12 @@ function Whiteboard() {
 function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
+      {/* 背景と机は同じ親・同じサイズ・同じcover条件で表示する。 */}
+      <Image
+        source={require('@/assets/images/背景（いす）.png')}
+        resizeMode="cover"
+        style={styles.officeLayerImage}
+      />
       {/* 先に社員を全員描画。椅子は統合背景に含まれるため個別画像を置かない。 */}
       {STAFF_SEATS.map((desk, index) => {
         const character = desk.staff === null ? null : STAFF[desk.staff];
@@ -286,12 +292,6 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
-        {/* 背景画像を画面全体に広げる。 */}
-        <Image
-          source={require('@/assets/images/背景（いす）.png')}
-          resizeMode="cover"
-          style={styles.fullScreenBackground}
-        />
         <Header />
         <View style={styles.main}>
           <OfficeScene width={width} />
@@ -311,13 +311,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景画像を画面の端から端まで表示する。
-  fullScreenBackground: {
+  // 背景と机はofficeFrame全体を同じ条件で覆う。
+  officeLayerImage: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
+    width: '100%',
+    height: '100%',
     zIndex: 0,
   },
   header: {
