@@ -432,7 +432,11 @@ const styles = StyleSheet.create({
     zIndex: 5,
   },
   monitorFrame: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: '#343B42',
     borderColor: '#20262B',
     borderWidth: 5,
