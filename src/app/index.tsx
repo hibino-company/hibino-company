@@ -83,9 +83,9 @@ function StickyTask({ task, index, onRemove, showDate, trashRef }: {
   index: number;
   onRemove: () => void;
   showDate: boolean;
-  trashRef: React.RefObject<View | null>;
+  trashRef: React.RefObject<React.ElementRef<typeof View> | null>;
 }) {
-  const noteRef = useRef<View>(null);
+  const noteRef = useRef<React.ElementRef<typeof Animated.View>>(null);
   const drag = useRef(new Animated.ValueXY()).current;
   const scaleX = useRef(new Animated.Value(1)).current;
   const scaleY = useRef(new Animated.Value(1)).current;
@@ -218,7 +218,7 @@ function Whiteboard() {
   const [todayTasks, setTodayTasks] = useState(['資料作成', '進捗確認', '請求書送付', 'サイト修正']);
   const [anytimeTasks, setAnytimeTasks] = useState(['書類の整理', '備品の確認', 'アイデアをまとめる']);
   const [isAnimating, setIsAnimating] = useState(false);
-  const trashRef = useRef<View>(null);
+  const trashRef = useRef<React.ElementRef<typeof View>>(null);
   const rotation = useRef(new Animated.Value(0)).current;
   const flip = useCallback(() => {
     if (isAnimating) return;
@@ -388,11 +388,11 @@ function OfficeForeground() {
 function BottomNavigation() {
   const router = useRouter();
   const items = [
-    { label: 'ホーム', icon: '⌂', route: '/', active: true },
-    { label: 'カレンダー', icon: '▦', route: '/calendar', active: false },
+    { label: 'ホーム', icon: '⌂', route: '/', active: true, primary: false },
+    { label: 'カレンダー', icon: '▦', route: '/calendar', active: false, primary: false },
     { label: '記録', icon: '+', route: '/records', active: false, primary: true },
-    { label: '社員', icon: '♧', route: '/staff', active: false },
-    { label: 'あしあと', icon: '⋯', route: '/footprints', active: false },
+    { label: '社員', icon: '♧', route: '/staff', active: false, primary: false },
+    { label: 'あしあと', icon: '⋯', route: '/footprints', active: false, primary: false },
   ] as const;
   return (
     <View style={styles.bottomNav}>
