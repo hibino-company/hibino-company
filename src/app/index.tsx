@@ -277,35 +277,41 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
-        {/* 4枚の画像はすべて画面全体に同じサイズで重ねる。 */}
+        {/* 5枚の画像を指定順に、同じ画面全体サイズ・余白なしで重ねる。 */}
         <Image
-          source={require('@/assets/images/背景と奥の椅子.png')}
+          source={require('@/assets/images/背景.png')}
           resizeMode="cover"
           style={[styles.screenLayerImage, styles.layer1]}
           pointerEvents="none"
         />
         <Image
-          source={require('@/assets/images/奥の机.png')}
+          source={require('@/assets/images/奥の椅子.png')}
           resizeMode="cover"
           style={[styles.screenLayerImage, styles.layer2]}
+          pointerEvents="none"
+        />
+        <Image
+          source={require('@/assets/images/奥の机.png')}
+          resizeMode="cover"
+          style={[styles.screenLayerImage, styles.layer3]}
+          pointerEvents="none"
+        />
+        <Image
+          source={require('@/assets/images/手前の椅子.png')}
+          resizeMode="cover"
+          style={[styles.screenLayerImage, styles.layer4]}
+          pointerEvents="none"
+        />
+        <Image
+          source={require('@/assets/images/手前の机.png')}
+          resizeMode="cover"
+          style={[styles.screenLayerImage, styles.layer5]}
           pointerEvents="none"
         />
         <Header />
         <View style={styles.main}>
           <OfficeScene width={width} />
         </View>
-        <Image
-          source={require('@/assets/images/背景と手前の椅子.png')}
-          resizeMode="cover"
-          style={[styles.screenLayerImage, styles.layer3]}
-          pointerEvents="none"
-        />
-        <Image
-          source={require('@/assets/images/手前の机.png')}
-          resizeMode="cover"
-          style={[styles.screenLayerImage, styles.layer4]}
-          pointerEvents="none"
-        />
         <BottomNavigation />
       </View>
     </SafeAreaView>
@@ -333,8 +339,9 @@ const styles = StyleSheet.create({
   },
   layer1: { zIndex: 0 },
   layer2: { zIndex: 1 },
-  layer3: { zIndex: 4 },
-  layer4: { zIndex: 5 },
+  layer3: { zIndex: 2 },
+  layer4: { zIndex: 3 },
+  layer5: { zIndex: 4 },
   header: {
     zIndex: 6,
     minHeight: 62,
