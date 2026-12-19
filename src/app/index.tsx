@@ -24,16 +24,14 @@ const COLORS = {
   lavender: '#DCCAF0',
 };
 
-// 参照画像に合わせて、奥に4席・手前に2席を配置する。
-// 参照レイアウトに合わせて、奥に4席・手前に2席を配置する。
 // 机と椅子は奥・手前ともに横3席ずつ、合計6席で配置する。
 const STAFF_SEATS = [
-  { id: 'back-1', staffLeft: '11%', staffTop: '60%', scale: 0.94, staff: 0 },
-  { id: 'back-2', staffLeft: '44%', staffTop: '60%', scale: 0.94, staff: 1 },
-  { id: 'back-3', staffLeft: '77%', staffTop: '60%', scale: 0.94, staff: null },
-  { id: 'front-1', staffLeft: '11%', staffTop: '78%', scale: 1.05, staff: 2 },
-  { id: 'front-2', staffLeft: '44%', staffTop: '78%', scale: 1.05, staff: 3 },
-  { id: 'front-3', staffLeft: '77%', staffTop: '78%', scale: 1.05, staff: null },
+  { id: 'back-1', staffLeft: '25%', staffTop: '75%', scale: 1.5, staff: 0 },
+  { id: 'back-2', staffLeft: '47%', staffTop: '75%', scale: 1.5, staff: 1 },
+  { id: 'back-3', staffLeft: '77%', staffTop: '75%', scale: 1.5, staff: null },
+  { id: 'front-1', staffLeft: '12%', staffTop: '81%', scale: 1.6, staff: 2 },
+  { id: 'front-2', staffLeft: '49%', staffTop: '81%', scale: 1.6, staff: 3 },
+  { id: 'front-3', staffLeft: '77%', staffTop: '81%', scale: 1.6, staff: null },
 ] as const;
 
 const STAFF = [
