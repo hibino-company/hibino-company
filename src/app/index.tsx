@@ -311,13 +311,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景と机は同じサイズで少し縮小して中央に配置。余白用のpaddingは追加しない。
+  // 背景と机を親領域いっぱいに表示し、外側に余白を作らない。
   officeLayerImage: {
     position: 'absolute',
-    top: '2%',
-    left: '2%',
-    width: '96%',
-    height: '96%',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
   },
   header: {
     minHeight: 62,
@@ -403,7 +405,7 @@ const styles = StyleSheet.create({
     minHeight: 0,
     position: 'relative',
     overflow: 'hidden',
-    marginTop: 1,
+    marginTop: 0,
   },
   staffSeat: {
     position: 'absolute',
