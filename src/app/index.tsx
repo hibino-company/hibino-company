@@ -401,13 +401,13 @@ const styles = StyleSheet.create({
   },
   headerEyebrow: {
     color: '#76623B',
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
     letterSpacing: 2,
   },
   dateText: {
     color: COLORS.ink,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
     marginTop: 3,
   },
@@ -520,8 +520,8 @@ const styles = StyleSheet.create({
   },
   monitorPanelTitle: {
     color: '#263746',
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 12,
+    lineHeight: 15,
     fontWeight: '800',
     marginBottom: 4,
   },
@@ -538,28 +538,28 @@ const styles = StyleSheet.create({
   },
   monitorSecretaryName: {
     color: '#78618F',
-    fontSize: 9,
-    lineHeight: 12,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '800',
   },
   monitorAdvisorName: {
     color: '#A66B36',
-    fontSize: 7,
-    lineHeight: 10,
+    fontSize: 10,
+    lineHeight: 13,
     fontWeight: '800',
   },
   monitorMessage: {
     color: '#263746',
     flex: 1,
-    fontSize: 9,
-    lineHeight: 12,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '600',
   },
   monitorSubMessage: {
     color: '#263746',
     flex: 1,
-    fontSize: 9,
-    lineHeight: 12,
+    fontSize: 11,
+    lineHeight: 14,
   },
   monitorActions: {
     position: 'absolute',
@@ -582,8 +582,8 @@ const styles = StyleSheet.create({
   },
   monitorActionLabel: {
     color: '#3E5368',
-    fontSize: 6,
-    lineHeight: 8,
+    fontSize: 8,
+    lineHeight: 10,
   },
   boardWrap: {
     position: 'absolute',
@@ -620,15 +620,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
   },
   boardTitle: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '800',
     color: COLORS.ink,
     marginBottom: 4,
   },
   boardSchedule: {
-    fontSize: 9,
+    fontSize: 12,
     color: COLORS.ink,
-    lineHeight: 15,
+    lineHeight: 18,
   },
   boardDivider: {
     height: 1,
@@ -643,11 +643,11 @@ const styles = StyleSheet.create({
   },
   boardTask: {
     color: COLORS.ink,
-    fontSize: 9,
+    fontSize: 12,
     flex: 1,
   },
   taskDate: {
-    fontSize: 7,
+    fontSize: 9,
     color: '#76623B',
   },
   taskDot: {
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   boardHint: {
-    fontSize: 6,
+    fontSize: 8,
     color: '#8A8172',
     textAlign: 'right',
     marginTop: 'auto',
@@ -682,7 +682,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   seatCounterText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
     color: COLORS.ink,
   },
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   },
   navLabel: {
     color: '#625D53',
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '500',
   },
   navLabelActive: {
