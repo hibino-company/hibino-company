@@ -142,7 +142,10 @@ function Whiteboard() {
                 <Text style={styles.boardTitle}>いつでもタスク</Text>
                 <View style={styles.boardDivider} />
                 {['書類の整理', '備品の確認', 'アイデアをまとめる'].map((task, index) => (
-                  <View style={styles.boardTaskRow} key={task}>
+                  <View
+                    style={[styles.boardStickyNote, styles[`boardStickyNote${index + 1}`]]}
+                    key={task}
+                  >
                     <View style={styles.taskDot} />
                     <Text style={styles.boardTask}>{task}</Text>
                     <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index]}</Text>
@@ -157,8 +160,11 @@ function Whiteboard() {
                 <Text style={styles.boardSchedule}>14:00　企画の確認</Text>
                 <View style={styles.boardDivider} />
                 <Text style={styles.boardTitle}>今日のタスク</Text>
-                {['メールを確認する', '資料を仕上げる', '明日の準備'].map(task => (
-                  <View style={styles.boardTaskRow} key={task}>
+                {['メールを確認する', '資料を仕上げる', '明日の準備'].map((task, index) => (
+                  <View
+                    style={[styles.boardStickyNote, styles[`boardStickyNote${index + 1}`]]}
+                    key={task}
+                  >
                     <View style={styles.taskCheck} />
                     <Text style={styles.boardTask}>{task}</Text>
                   </View>
@@ -413,7 +419,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     color: COLORS.ink,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     marginTop: 3,
   },
@@ -570,20 +576,20 @@ const styles = StyleSheet.create({
   },
   monitorSecretaryName: {
     color: '#78618F',
-    fontSize: 9,
-    lineHeight: 11,
+    fontSize: 12,
+    lineHeight: 15,
     fontWeight: '800',
   },
   monitorMessage: {
     color: COLORS.ink,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 14,
+    lineHeight: 18,
     fontWeight: '800',
   },
   monitorSubMessage: {
     color: COLORS.ink,
-    fontSize: 9,
-    lineHeight: 12,
+    fontSize: 12,
+    lineHeight: 15,
   },
   monitorNoticeRow: {
     flex: 0.8,
@@ -595,7 +601,7 @@ const styles = StyleSheet.create({
   },
   monitorNoticeTitle: {
     color: COLORS.ink,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
     marginRight: 2,
   },
@@ -685,8 +691,8 @@ const styles = StyleSheet.create({
   },
   boardTitle: {
     color: COLORS.ink,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 17,
+    lineHeight: 21,
     fontWeight: '800',
     marginBottom: 3,
   },
@@ -697,14 +703,37 @@ const styles = StyleSheet.create({
   },
   boardSchedule: {
     color: COLORS.ink,
-    fontSize: 10,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
   },
-  boardTaskRow: {
+  boardStickyNote: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 18,
-    gap: 7,
+    minHeight: 30,
+    gap: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    marginBottom: 5,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(90,70,35,0.12)',
+    shadowColor: '#6B5735',
+    shadowOpacity: 0.16,
+    shadowRadius: 2,
+    shadowOffset: { width: 1, height: 2 },
+    elevation: 2,
+  },
+  boardStickyNote1: {
+    backgroundColor: '#FFE99A',
+    transform: [{ rotate: '-1deg' }],
+  },
+  boardStickyNote2: {
+    backgroundColor: '#F8D8C8',
+    transform: [{ rotate: '0.7deg' }],
+  },
+  boardStickyNote3: {
+    backgroundColor: '#DCD2F2',
+    transform: [{ rotate: '-0.5deg' }],
   },
   taskCheck: {
     width: 10,
@@ -722,16 +751,18 @@ const styles = StyleSheet.create({
   boardTask: {
     flex: 1,
     color: COLORS.ink,
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: '600',
   },
   taskDate: {
     color: '#76623B',
-    fontSize: 9,
+    fontSize: 11,
+    fontWeight: '600',
   },
   boardHint: {
     color: '#8A847A',
-    fontSize: 8,
+    fontSize: 10,
     textAlign: 'right',
     marginTop: 4,
   },
@@ -748,7 +779,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   seatCounterText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     color: COLORS.ink,
   },
@@ -826,7 +857,7 @@ const styles = StyleSheet.create({
   },
   navLabel: {
     color: '#625D53',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
   },
   navLabelActive: {
