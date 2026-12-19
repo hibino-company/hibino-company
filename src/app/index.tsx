@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
   boardTrash: {
     position: 'absolute',
     right: 3,
-    bottom: 0,
+    bottom: -170,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
