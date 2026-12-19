@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import StaffCharacter from '@/components/StaffCharacter';
+import { useRouter } from 'expo-router';
 
 const COLORS = {
   honey: '#F5C842',
@@ -385,23 +386,30 @@ function OfficeForeground() {
 }
 
 function BottomNavigation() {
+  const router = useRouter();
   const items = [
-    { label: 'ホーム', icon: '⌂', active: true },
-    { label: 'カレンダー', icon: '▦', active: false },
-    { label: '記録', icon: '+', active: false, primary: true },
-    { label: '社員', icon: '♧', active: false },
-    { label: 'あしあと', icon: '⋯', active: false },
-  ];
+    { label: 'ホーム', icon: '⌂', route: '/', active: true },
+    { label: 'カレンダー', icon: '▦', route: '/calendar', active: false },
+    { label: '記録', icon: '+', route: '/records', active: false, primary: true },
+    { label: '社員', icon: '♧', route: '/staff', active: false },
+    { label: 'あしあと', icon: '⋯', route: '/footprints', active: false },
+  ] as const;
   return (
     <View style={styles.bottomNav}>
       {items.map(item => (
-        <View key={item.label} style={styles.navItem}>
+        <Pressable
+          key={item.label}
+          accessibilityRole="button"
+          accessibilityLabel={item.label}
+          onPress={() => router.push(item.route)}
+          style={styles.navItem}
+        >
           <View style={[styles.navIcon, item.primary && styles.navPrimary, item.active && styles.navActive]}>
             {item.primary ? <View pointerEvents="none" style={styles.navPrimaryHighlight} /> : null}
             <Text style={[styles.navIconText, item.primary && styles.navPrimaryText]}>{item.icon}</Text>
           </View>
           <Text style={[styles.navLabel, item.active && styles.navLabelActive]}>{item.label}</Text>
-        </View>
+        </Pressable>
       ))}
     </View>
   );
