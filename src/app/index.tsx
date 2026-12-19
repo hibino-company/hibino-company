@@ -77,12 +77,14 @@ function SecretaryGreeting() {
   );
 }
 
-function StickyTask({ task, index, onRemove, showDate }: {
+function StickyTask({ task, index, onRemove, showDate, trashRef }: {
   task: string;
   index: number;
   onRemove: () => void;
   showDate: boolean;
+  trashRef: React.RefObject<View | null>;
 }) {
+  const noteRef = useRef<View>(null);
   const drag = useRef(new Animated.ValueXY()).current;
   const scaleX = useRef(new Animated.Value(1)).current;
   const scaleY = useRef(new Animated.Value(1)).current;
@@ -90,37 +92,51 @@ function StickyTask({ task, index, onRemove, showDate }: {
   const rotation = useRef(new Animated.Value(0)).current;
   const isRemoving = useRef(false);
 
-  const crumpleIntoTrash = useCallback(() => {
+  const crumpleIntoTrash = useCallback((startX = 0, startY = 0) => {
     if (isRemoving.current) return;
     isRemoving.current = true;
-    Animated.sequence([
-      // いったん少し浮かせてから、紙が丸まるように小さくたたむ。
-      Animated.parallel([
-        Animated.timing(drag, { toValue: { x: 0, y: -12 }, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(scaleX, { toValue: 1.08, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.88, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 0.7, duration: 100, useNativeDriver: true }),
-      ]),
-      Animated.parallel([
-        Animated.timing(scaleX, { toValue: 0.62, duration: 150, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.38, duration: 150, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 2.2, duration: 150, useNativeDriver: true }),
-      ]),
-      // ゴミ箱へ弧を描くように移動し、最後に吸い込まれる。
-      Animated.parallel([
-        Animated.timing(drag, { toValue: { x: 145, y: 250 }, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-        Animated.timing(scaleX, { toValue: 0.04, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.04, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 5, duration: 430, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-        Animated.sequence([
-          Animated.delay(220),
-          Animated.timing(opacity, { toValue: 0, duration: 210, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+
+    // 画面上の付箋とゴミ箱の中心を測り、付箋ごとの移動距離を求める。
+    const animateToTrash = (targetX: number, targetY: number) => {
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(drag, { toValue: { x: startX, y: startY - 12 }, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(scaleX, { toValue: 1.08, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(scaleY, { toValue: 0.88, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(rotation, { toValue: 0.7, duration: 100, useNativeDriver: true }),
         ]),
-      ]),
-    ]).start(({ finished }) => {
-      if (finished) onRemove();
+        Animated.parallel([
+          Animated.timing(scaleX, { toValue: 0.62, duration: 150, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(scaleY, { toValue: 0.38, duration: 150, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(rotation, { toValue: 2.2, duration: 150, useNativeDriver: true }),
+        ]),
+        Animated.parallel([
+          Animated.timing(drag, { toValue: { x: targetX, y: targetY }, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+          Animated.timing(scaleX, { toValue: 0.04, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+          Animated.timing(scaleY, { toValue: 0.04, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+          Animated.timing(rotation, { toValue: 5, duration: 430, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+          Animated.sequence([
+            Animated.delay(220),
+            Animated.timing(opacity, { toValue: 0, duration: 210, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+          ]),
+        ]),
+      ]).start(({ finished }) => {
+        if (finished) onRemove();
+      });
+    };
+
+    if (!noteRef.current || !trashRef.current) {
+      animateToTrash(startX + 145, startY + 250);
+      return;
+    }
+    noteRef.current.measureInWindow((noteX, noteY, noteWidth, noteHeight) => {
+      trashRef.current?.measureInWindow((trashX, trashY, trashWidth, trashHeight) => {
+        const targetX = trashX + trashWidth / 2 - (noteX + noteWidth / 2) + startX;
+        const targetY = trashY + trashHeight / 2 - (noteY + noteHeight / 2) + startY;
+        animateToTrash(targetX, targetY);
+      });
     });
-  }, [drag, onRemove, opacity, rotation, scaleX, scaleY]);
+  }, [drag, onRemove, opacity, rotation, scaleX, scaleY, trashRef]);
 
   const responder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
@@ -132,7 +148,7 @@ function StickyTask({ task, index, onRemove, showDate }: {
     onPanResponderRelease: (_event, gesture) => {
       if (isRemoving.current) return;
       if (gesture.dy > 24 && gesture.dx > -55) {
-        crumpleIntoTrash();
+        crumpleIntoTrash(gesture.dx, gesture.dy);
       } else {
         Animated.spring(drag, {
           toValue: { x: 0, y: 0 },
@@ -163,6 +179,7 @@ function StickyTask({ task, index, onRemove, showDate }: {
 
   return (
     <Animated.View
+      ref={noteRef}
       {...responder.panHandlers}
       style={[
         { flex: 1 },
@@ -200,6 +217,7 @@ function Whiteboard() {
   const [todayTasks, setTodayTasks] = useState(['資料作成', '進捗確認', '請求書送付', 'サイト修正']);
   const [anytimeTasks, setAnytimeTasks] = useState(['書類の整理', '備品の確認', 'アイデアをまとめる']);
   const [isAnimating, setIsAnimating] = useState(false);
+  const trashRef = useRef<View>(null);
   const rotation = useRef(new Animated.Value(0)).current;
   const flip = useCallback(() => {
     if (isAnimating) return;
@@ -248,6 +266,7 @@ function Whiteboard() {
                   task={task}
                   index={index}
                   showDate={showBack}
+                  trashRef={trashRef}
                   onRemove={() => removeTask(task)}
                 />
               ))}
@@ -256,7 +275,7 @@ function Whiteboard() {
           </Animated.View>
         </Pressable>
       </View>
-      <View pointerEvents="none" style={styles.boardTrash}>
+      <View ref={trashRef} collapsable={false} pointerEvents="none" style={styles.boardTrash}>
         <Text style={styles.boardTrashGlyph}>🗑️</Text>
       </View>
     </View>
