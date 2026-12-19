@@ -280,19 +280,33 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
+        {/* 4枚の画像はすべて画面全体に同じサイズで重ねる。 */}
         <Image
-          source={require('@/assets/images/背景（いす）.png')}
+          source={require('@/assets/images/背景と奥の椅子.png')}
           resizeMode="cover"
-          style={styles.screenBackground}
+          style={[styles.screenLayerImage, styles.layer1]}
+          pointerEvents="none"
+        />
+        <Image
+          source={require('@/assets/images/奥の机.png')}
+          resizeMode="cover"
+          style={[styles.screenLayerImage, styles.layer2]}
+          pointerEvents="none"
         />
         <Header />
         <View style={styles.main}>
           <OfficeScene width={width} />
         </View>
         <Image
-          source={require('@/assets/images/机.png')}
+          source={require('@/assets/images/背景と手前の椅子.png')}
           resizeMode="cover"
-          style={styles.screenDesk}
+          style={[styles.screenLayerImage, styles.layer3]}
+          pointerEvents="none"
+        />
+        <Image
+          source={require('@/assets/images/手前の机.png')}
+          resizeMode="cover"
+          style={[styles.screenLayerImage, styles.layer4]}
           pointerEvents="none"
         />
         <BottomNavigation />
@@ -310,8 +324,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景画像をヘッダーからオフィス下部まで画面全体に表示する。
-  screenBackground: {
+  // 4枚すべて同じ画面全体の領域に配置。余白・paddingなし。
+  screenLayerImage: {
     position: 'absolute',
     top: 0,
     right: 0,
@@ -320,29 +334,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  // 背景と机は同じ画面全体の領域・同じ寸法で重ね、余白を作らない。
-  screenDesk: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    zIndex: 2,
-  },
-  // 背景と机を親領域いっぱいに表示し、外側に余白を作らない。
-  officeLayerImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  },
+  layer1: { zIndex: 0 },
+  layer2: { zIndex: 1 },
+  layer3: { zIndex: 4 },
+  layer4: { zIndex: 5 },
   header: {
-    zIndex: 3,
+    zIndex: 6,
     minHeight: 62,
     paddingHorizontal: 20,
     paddingTop: 5,
@@ -372,6 +369,7 @@ const styles = StyleSheet.create({
     minHeight: 0,
     paddingHorizontal: 0,
     position: 'relative',
+    zIndex: 2,
   },
   greetingRow: {
     flexDirection: 'row',
