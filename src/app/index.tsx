@@ -26,12 +26,12 @@ const COLORS = {
 
 // 6席の配置データ。家具はこの配列を使って複製し、奥の列だけ少し小さくする。
 const DESKS = [
-  { id: 'back-1', kind: 'desk1', left: '0%', top: '38%', width: '35%', scale: 0.94, staff: 0 },
-  { id: 'back-2', kind: 'desk2', left: '32%', top: '38%', width: '35%', scale: 0.94, staff: 1 },
-  { id: 'back-3', kind: 'desk1', left: '64%', top: '38%', width: '35%', scale: 0.94, staff: null },
-  { id: 'front-1', kind: 'desk2', left: '0%', top: '57%', width: '37%', scale: 1.08, staff: 2 },
-  { id: 'front-2', kind: 'desk1', left: '31.5%', top: '57%', width: '37%', scale: 1.08, staff: 3 },
-  { id: 'front-3', kind: 'desk2', left: '63%', top: '57%', width: '37%', scale: 1.08, staff: null },
+  { id: 'back-1', kind: 'desk1', left: '0%', top: '40%', width: '36%', scale: 0.98, staff: 0 },
+  { id: 'back-2', kind: 'desk2', left: '32%', top: '40%', width: '36%', scale: 0.98, staff: 1 },
+  { id: 'back-3', kind: 'desk1', left: '64%', top: '40%', width: '36%', scale: 0.98, staff: null },
+  { id: 'front-1', kind: 'desk2', left: '0%', top: '59%', width: '38%', scale: 1.1, staff: 2 },
+  { id: 'front-2', kind: 'desk1', left: '31.5%', top: '59%', width: '38%', scale: 1.1, staff: 3 },
+  { id: 'front-3', kind: 'desk2', left: '63%', top: '59%', width: '38%', scale: 1.1, staff: null },
 ] as const;
 
 const STAFF = [
@@ -197,7 +197,7 @@ function OfficeScene({ width }: { width: number }) {
     <View style={styles.officeFrame}>
 
       {DESKS.map((desk, index) => {
-        const chairWidth = width * (desk.scale > 1 ? 0.12 : 0.105);         const character = desk.staff === null ? null : STAFF[desk.staff];
+        const chairWidth = width * (desk.scale > 1 ? 0.125 : 0.11);         const character = desk.staff === null ? null : STAFF[desk.staff];
         return (
           <React.Fragment key={desk.id}>
             {/* 椅子と社員を机より奥に描画し、机に座っているように見せる。 */}
@@ -208,7 +208,7 @@ function OfficeScene({ width }: { width: number }) {
                 styles.chair,
                 {
                   left: `${parseFloat(desk.left) + 10}%`,
-                  top: desk.top === '38%' ? '44%' : '65%',
+                  top: desk.top === '40%' ? '46%' : '67%',
                   width: chairWidth,
                   height: chairWidth * 1.6,
                 },
@@ -230,7 +230,7 @@ function OfficeScene({ width }: { width: number }) {
                   index={index}
                   color={character.color}
                   label={character.label}
-                  size={width * (desk.scale > 1 ? 0.09 : 0.08)}
+                  size={width * (desk.scale > 1 ? 0.092 : 0.082)}
                   tapLine={character.tap}
                   pinchLine={character.pinch}
                   calm={false}
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   monitor: {
     position: 'absolute',
     left: '42%',
-    top: '63%',
+    top: '55%',
     width: '16%',
     aspectRatio: 0.92,
     zIndex: 6,
@@ -465,10 +465,10 @@ const styles = StyleSheet.create({
   boardWrap: {
     position: 'absolute',
     zIndex: 8,
-    width: '46%',
-    height: '54%',
-    left: '27%',
-    top: '4%',
+    width: '49%',
+    height: '56%',
+    left: '25.5%',
+    top: '6%',
     alignItems: 'center',
   },
   boardImage: {
