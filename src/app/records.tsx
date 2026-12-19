@@ -66,7 +66,7 @@ export default function RecordsScreen() {
       return;
     }
     const normalizedDate = dueDate.trim();
-    if (normalizedDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(normalizedDate)) {
+    if (normalizedDate && !/^\d{4}-\d{2}-\d{2}$/.test(normalizedDate)) {
       Alert.alert('日付を確認してください', '期限は YYYY-MM-DD の形で入力してください。');
       return;
     }
