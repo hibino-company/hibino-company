@@ -200,7 +200,7 @@ function OfficeScene({ width }: { width: number }) {
           <React.Fragment key={desk.id}>
             <Image
               source={require('@/assets/images/椅子.png')}
-              resizeMode="contain"
+              resizeMode="cover"
               style={[
                 styles.chair,
                 {
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   },
   monitor: {
     position: 'absolute',
-    zIndex: 3,
+    zIndex: 5,
   },
   boardWrap: {
     position: 'absolute',
