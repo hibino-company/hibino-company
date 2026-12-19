@@ -34,6 +34,7 @@ export default function StaffCharacter({
   const sy = useRef(new Animated.Value(1)).current;
   const ty = useRef(new Animated.Value(0)).current;
   const breath = useRef(new Animated.Value(0)).current;
+  const blink = useRef(new Animated.Value(1)).current;
   const [line, setLine] = useState<string | null>(null);
   const pinched = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,6 +56,16 @@ export default function StaffCharacter({
     loop.start();
     return () => loop.stop();
   }, [calm, index, breath]);
+
+  useEffect(() => {
+    const blinkLoop = Animated.loop(Animated.sequence([
+      Animated.delay(2600 + index * 350),
+      Animated.timing(blink, { toValue: 0.08, duration: 90, useNativeDriver: true }),
+      Animated.timing(blink, { toValue: 1, duration: 110, useNativeDriver: true }),
+    ]));
+    blinkLoop.start();
+    return () => blinkLoop.stop();
+  }, [blink, index]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -160,8 +171,8 @@ export default function StaffCharacter({
               transform: resting ? [{ scaleY: 0.9 }] : undefined,
             }}
           >
-            <View style={[eye, { left: size * 0.3 }]} />
-            <View style={[eye, { right: size * 0.3 }]} />
+            <Animated.View style={[eye, { left: size * 0.3, transform: [{ scaleY: blink }] }]} />
+            <Animated.View style={[eye, { right: size * 0.3, transform: [{ scaleY: blink }] }]} />
           </View>
         </Animated.View>
       </Pressable>
