@@ -107,7 +107,7 @@ function StickyTask({ task, index, onRemove, showDate }: {
         Animated.timing(scaleX, { toValue: 0.08, duration: 320, useNativeDriver: true }),
         Animated.timing(scaleY, { toValue: 0.08, duration: 320, useNativeDriver: true }),
         Animated.timing(rotation, { toValue: 4, duration: 320, useNativeDriver: true }),
-        Animated.timing(drag, { toValue: { x: 30, y: 95 }, duration: 320, useNativeDriver: true }),
+        Animated.timing(drag, { toValue: { x: 30, y: 265 }, duration: 320, useNativeDriver: true }),
         Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
       ]),
     ]).start(({ finished }) => {
