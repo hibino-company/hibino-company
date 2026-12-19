@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   bottomNav: {
-    zIndex: 3,
+    zIndex: 7,
     minHeight: 66,
     paddingTop: 6,
     paddingBottom: 3,
