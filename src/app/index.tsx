@@ -217,7 +217,7 @@ function OfficeScene({ width }: { width: number }) {
       {/* 6席分がまとまった机画像は、複製せず1枚だけ表示する。 */}
       <Image
         source={require('@/assets/images/机.png')}
-        resizeMode="contain"
+        resizeMode="cover"
         style={styles.desksImage}
       />
 
@@ -411,14 +411,16 @@ const styles = StyleSheet.create({
     zIndex: 2,
     alignItems: 'center',
   },
-  // 6席分の机を1枚の画像として、社員より手前に配置する。
+  // 机画像をオフィス領域の縦いっぱいに広げ、横は中央で切り取る。
+  // 背景と同じく、縦横比を維持しながら cover で表示する。
   desksImage: {
     position: 'absolute',
-    left: 0,
+    top: 0,
     right: 0,
     bottom: 0,
+    left: 0,
     width: '100%',
-    height: '43%',
+    height: '100%',
     zIndex: 3,
   },
   // モニターは中央の手前側デスクに1台だけ置き、机より前面に表示する。
