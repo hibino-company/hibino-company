@@ -307,7 +307,7 @@ export default function HomeScreen() {
         {/* 部屋・棚・植物を含む統合背景は画面全体に1枚だけ敷く。 */}
         <Image
           source={require('@/assets/images/背景（いす）.png')}
-          resizeMode="cover"
+          resizeMode="contain"
           style={styles.fullScreenBackground}
         />
         <Header />
