@@ -62,6 +62,7 @@ export default function CalendarScreen() {
   const [displayMonth, setDisplayMonth] = useState(
     () => new Date(today.getFullYear(), today.getMonth(), 1),
   );
+  const [selectedDate, setSelectedDate] = useState(today);
   const calendarDays = useMemo(() => getMonthDays(displayMonth), [displayMonth]);
 
   const moveMonth = (amount: number) => {
@@ -73,6 +74,9 @@ export default function CalendarScreen() {
   };
 
   const monthLabel = `${displayMonth.getFullYear()}年 ${displayMonth.getMonth() + 1}月`;
+  const selectedDateLabel = new Intl.DateTimeFormat('ja-JP', {
+    year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
+  }).format(selectedDate);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -128,9 +132,21 @@ export default function CalendarScreen() {
             <View key={weekIndex} style={styles.weekRow}>
               {calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7).map((item, dayIndex) => {
                 const isToday = sameDate(item.date, today);
+                const isSelected = sameDate(item.date, selectedDate);
                 return (
-                  <View key={item.date.toISOString()} style={styles.dayCell}>
-                    <View style={[styles.dayNumberCircle, isToday && styles.todayCircle]}>
+                  <Pressable
+                    key={item.date.toISOString()}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.date.getMonth() + 1}月${item.date.getDate()}日を選択`}
+                    onPress={() => {
+                      setSelectedDate(item.date);
+                      if (!item.inCurrentMonth) {
+                        setDisplayMonth(new Date(item.date.getFullYear(), item.date.getMonth(), 1));
+                      }
+                    }}
+                    style={styles.dayCell}
+                  >
+                    <View style={[styles.dayNumberCircle, isSelected && styles.selectedCircle, isToday && !isSelected && styles.todayCircle]}>
                       <Text style={[
                         styles.dayNumber,
                         !item.inCurrentMonth && styles.otherMonthText,
@@ -140,7 +156,7 @@ export default function CalendarScreen() {
                       ]}>{item.date.getDate()}</Text>
                     </View>
                     {isToday ? <View style={styles.todayDot} /> : null}
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
@@ -153,8 +169,9 @@ export default function CalendarScreen() {
         </View>
 
         <View style={styles.emptyPanel}>
-          <Text style={styles.emptyTitle}>予定はまだありません</Text>
-          <Text style={styles.emptyDescription}>これから予定を登録できるようにしていきます。</Text>
+          <Text style={styles.selectedDateTitle}>{selectedDateLabel}</Text>
+          <Text style={styles.emptyTitle}>この日の予定</Text>
+          <Text style={styles.emptyDescription}>予定はまだありません。これから登録できるようにしていきます。</Text>
         </View>
       </View>
     </SafeAreaView>
@@ -290,6 +307,11 @@ const styles = StyleSheet.create({
   todayCircle: {
     backgroundColor: COLORS.honey,
   },
+  selectedCircle: {
+    backgroundColor: '#E8D9F5',
+    borderWidth: 2,
+    borderColor: '#9A7AB8',
+  },
   todayText: {
     color: COLORS.ink,
     fontWeight: '900',
@@ -325,6 +347,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.line,
     padding: 17,
     marginTop: 18,
+  },
+  selectedDateTitle: {
+    color: COLORS.muted,
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 8,
   },
   emptyTitle: {
     color: COLORS.ink,
