@@ -43,9 +43,10 @@ const STAFF = [
   { id: 'staff-4', label: '社員', color: '#E9D7A8', tap: '今日もがんばります。', pinch: 'びっくりしました。' },
 ];
 
+// 現在リポジトリにある机画像を6席で共通利用する。
 const deskSource = {
-  desk1: require('@/assets/images/机1.png'),
-  desk2: require('@/assets/images/机2.png'),
+  desk1: require('@/assets/images/机.png'),
+  desk2: require('@/assets/images/机.png'),
 };
 
 function formatJapaneseDate(date: Date) {
@@ -240,11 +241,7 @@ function OfficeScene({ width }: { width: number }) {
 
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
       <View style={styles.monitor}>
-        <Image
-          source={require('@/assets/images/モニター.png')}
-          resizeMode="stretch"
-          style={styles.monitorImage}
-        />
+        <View pointerEvents="none" style={styles.monitorFrame} />
         <View style={styles.monitorScreen}>
           <Text style={styles.monitorSecretaryName}>秘書</Text>
           <Text style={styles.monitorMessage}>おはようございます。本日の予定を確認いたしましょう。</Text>
@@ -454,9 +451,16 @@ const styles = StyleSheet.create({
     aspectRatio: 2.65,
     zIndex: 5,
   },
-  monitorImage: {
-    width: '100%',
-    height: '100%',
+  monitorFrame: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#343B42',
+    borderColor: '#20262B',
+    borderWidth: 5,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 3 },
   },
   // モニター枠の内側に合わせて秘書のメッセージを重ねる。
   monitorScreen: {
