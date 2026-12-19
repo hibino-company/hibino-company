@@ -122,9 +122,6 @@ function Whiteboard() {
 
   return (
     <View style={styles.boardWrap} pointerEvents="box-none">
-      {/* ボード本体・フレーム・脚は画像を使わずコードで描画する。 */}
-      <View pointerEvents="none" style={styles.boardStand} />
-      <View pointerEvents="none" style={styles.boardFrame} />
       <View
         style={styles.boardSurfaceAnchor}
         {...panResponder.panHandlers}
@@ -436,9 +433,8 @@ const styles = StyleSheet.create({
   // モニター全体を少し小さくし、画面内の文字領域を独立して配置する。
   monitor: {
     position: 'absolute',
-    left: '19%',
-    top: '1%',
-    width: '62%',
+    left: '10%',
+    width: '80%',
     aspectRatio: 2.65,
     zIndex: 5,
   },
@@ -514,31 +510,7 @@ const styles = StyleSheet.create({
     top: '25%',
     alignItems: 'center',
   },
-  boardStand: {
-    position: 'absolute',
-    width: '8%',
-    height: '28%',
-    left: '46%',
-    bottom: '0%',
-    backgroundColor: '#A9A9A5',
-    borderRadius: 5,
-    borderWidth: 1.5,
-    borderColor: '#656A6A',
-  },
-  boardFrame: {
-    position: 'absolute',
-    width: '100%',
-    height: '70%',
-    top: '5%',
-    backgroundColor: '#D7D9D5',
-    borderColor: '#626A6B',
-    borderWidth: 3,
-    borderRadius: 7,
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 3 },
-  },
+
   boardSurfaceAnchor: {
     position: 'absolute',
     width: '82%',
