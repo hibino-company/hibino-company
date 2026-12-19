@@ -121,7 +121,7 @@ export default function RecordsScreen() {
             placeholder="YYYY-MM-DD　例：2026-12-25"
             placeholderTextColor="#A49B89"
             style={styles.input}
-            keyboardType="numbers-and-punctuation"
+            keyboardType="default"
             maxLength={10}
           />
 
