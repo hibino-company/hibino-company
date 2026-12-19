@@ -27,14 +27,14 @@ const COLORS = {
 // 参照画像に合わせて、奥に4席・手前に2席を配置する。
 // 参照レイアウトに合わせて、奥に4席・手前に2席を配置する。
 // 机と椅子は奥・手前ともに横3席ずつ、合計6席で配置する。
-const DESKS = [
-  { id: 'back-1', kind: 'desk1', left: '0%', top: '61%', width: '34%', scale: 0.94, staffLeft: '11%', staffTop: '60%', staff: 0 },
-  { id: 'back-2', kind: 'desk2', left: '33%', top: '61%', width: '34%', scale: 0.94, staffLeft: '44%', staffTop: '60%', staff: 1 },
-  { id: 'back-3', kind: 'desk1', left: '66%', top: '61%', width: '34%', scale: 0.94, staffLeft: '77%', staffTop: '60%', staff: null },
-  { id: 'front-1', kind: 'desk2', left: '0%', top: '77%', width: '34%', scale: 1.05, staffLeft: '11%', staffTop: '78%', staff: 2 },
-  { id: 'front-2', kind: 'desk1', left: '33%', top: '77%', width: '34%', scale: 1.05, staffLeft: '44%', staffTop: '78%', staff: 3 },
-  { id: 'front-3', kind: 'desk2', left: '66%', top: '77%', width: '34%', scale: 1.05, staffLeft: '77%', staffTop: '78%', staff: null },
-] as const;
+const STAFF_SEATS = [
+  { id: 'back-1', staffLeft: '11%', staffTop: '60%', scale: 0.94, staff: 0 },
+  { id: 'back-2', staffLeft: '44%', staffTop: '60%', scale: 0.94, staff: 1 },
+  { id: 'back-3', staffLeft: '77%', staffTop: '60%', scale: 0.94, staff: null },
+  { id: 'front-1', staffLeft: '11%', staffTop: '78%', scale: 1.05, staff: 2 },
+  { id: 'front-2', staffLeft: '44%', staffTop: '78%', scale: 1.05, staff: 3 },
+  { id: 'front-3', staffLeft: '77%', staffTop: '78%', scale: 1.05, staff: null },
+] as const;;
 
 const STAFF = [
   { id: 'secretary', label: '秘書', color: COLORS.lavender, tap: '本日もよろしくお願いいたします。', pinch: '少しびっくりしました。' },
@@ -42,12 +42,6 @@ const STAFF = [
   { id: 'staff-3', label: '社員', color: '#D8E8F4', tap: '順調に進んでいます。', pinch: 'むにゅっ。' },
   { id: 'staff-4', label: '社員', color: '#E9D7A8', tap: '今日もがんばります。', pinch: 'びっくりしました。' },
 ];
-
-// 現在リポジトリにある机画像を6席で共通利用する。
-const deskSource = {
-  desk1: require('@/assets/images/机.png'),
-  desk2: require('@/assets/images/机.png'),
-};
 
 function formatJapaneseDate(date: Date) {
   return new Intl.DateTimeFormat('ja-JP', {
@@ -189,7 +183,7 @@ function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
       {/* 先に社員を全員描画。椅子は統合背景に含まれるため個別画像を置かない。 */}
-      {DESKS.map((desk, index) => {
+      {STAFF_SEATS.map((desk, index) => {
         const character = desk.staff === null ? null : STAFF[desk.staff];
         if (!character) return null;
         return (
@@ -220,24 +214,12 @@ function OfficeScene({ width }: { width: number }) {
         );
       })}
 
-      {/* 社員の手前に机をまとめて描画する。 */}
-      {DESKS.map(desk => (
-        <View
-          key={desk.id}
-          style={[
-            styles.deskCrop,
-            {
-              left: desk.left,
-              top: desk.top,
-              width: desk.width,
-              aspectRatio: 1.48,
-              transform: [{ scale: desk.scale }],
-            },
-          ]}
-        >
-          <Image source={deskSource[desk.kind]} resizeMode="cover" style={styles.deskImage} />
-        </View>
-      ))}
+      {/* 6席分がまとまった机画像は、複製せず1枚だけ表示する。 */}
+      <Image
+        source={require('@/assets/images/机.png')}
+        resizeMode="contain"
+        style={styles.desksImage}
+      />
 
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
       <View style={styles.monitor}>
@@ -304,14 +286,14 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
-        {/* 部屋・棚・植物を含む統合背景は画面全体に1枚だけ敷く。 */}
-        <Image
-          source={require('@/assets/images/背景（いす）.png')}
-          resizeMode="contain"
-          style={styles.fullScreenBackground}
-        />
         <Header />
         <View style={styles.main}>
+          {/* 背景はオフィス部分の中に収め、ヘッダーや下部メニューまで広がらないようにする。 */}
+          <Image
+            source={require('@/assets/images/背景（いす）.png')}
+            resizeMode="contain"
+            style={styles.fullScreenBackground}
+          />
           <OfficeScene width={width} />
         </View>
         <BottomNavigation />
@@ -329,14 +311,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景は画面全体を覆い、ヘッダーやオフィスの背面に固定する。
+  // 背景はオフィス領域の中だけに収める。
   fullScreenBackground: {
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-},
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 0,
+  },
   header: {
     minHeight: 62,
     paddingHorizontal: 20,
@@ -366,6 +349,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 0,
     paddingHorizontal: 12,
+    position: 'relative',
   },
   greetingRow: {
     flexDirection: 'row',
@@ -422,24 +406,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 1,
   },
-  // 椅子を机の奥側に置き、机の画像で椅子の下部を隠す。
-  chair: {
-    position: 'absolute',
-    zIndex: 5,
-  },
   staffSeat: {
     position: 'absolute',
     zIndex: 2,
     alignItems: 'center',
   },
-  deskCrop: {
+  // 6席分の机を1枚の画像として、社員より手前に配置する。
+  desksImage: {
     position: 'absolute',
-    zIndex: 3,
-    overflow: 'hidden',
-  },
-  deskImage: {
+    left: 0,
+    right: 0,
+    bottom: 0,
     width: '100%',
-    height: '100%',
+    height: '43%',
+    zIndex: 3,
   },
   // モニターは中央の手前側デスクに1台だけ置き、机より前面に表示する。
   // モニター全体を少し小さくし、画面内の文字領域を独立して配置する。
