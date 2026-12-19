@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
+  Easing,
   Image,
   PanResponder,
   Pressable,
@@ -93,22 +94,28 @@ function StickyTask({ task, index, onRemove, showDate }: {
     if (isRemoving.current) return;
     isRemoving.current = true;
     Animated.sequence([
+      // いったん少し浮かせてから、紙が丸まるように小さくたたむ。
       Animated.parallel([
-        Animated.timing(scaleX, { toValue: 1.18, duration: 90, useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.42, duration: 90, useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 1, duration: 90, useNativeDriver: true }),
+        Animated.timing(drag, { toValue: { x: 0, y: -12 }, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(scaleX, { toValue: 1.08, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.88, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 0.7, duration: 100, useNativeDriver: true }),
       ]),
       Animated.parallel([
-        Animated.timing(scaleX, { toValue: 0.58, duration: 110, useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.72, duration: 110, useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 2, duration: 110, useNativeDriver: true }),
+        Animated.timing(scaleX, { toValue: 0.62, duration: 150, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.38, duration: 150, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 2.2, duration: 150, useNativeDriver: true }),
       ]),
+      // ゴミ箱へ弧を描くように移動し、最後に吸い込まれる。
       Animated.parallel([
-        Animated.timing(scaleX, { toValue: 0.08, duration: 320, useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.08, duration: 320, useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 4, duration: 320, useNativeDriver: true }),
-        Animated.timing(drag, { toValue: { x: 30, y: 300 }, duration: 320, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
+        Animated.timing(drag, { toValue: { x: 145, y: 250 }, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+        Animated.timing(scaleX, { toValue: 0.04, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.04, duration: 430, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 5, duration: 430, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        Animated.sequence([
+          Animated.delay(220),
+          Animated.timing(opacity, { toValue: 0, duration: 210, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+        ]),
       ]),
     ]).start(({ finished }) => {
       if (finished) onRemove();
