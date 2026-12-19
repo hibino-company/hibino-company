@@ -677,10 +677,10 @@ const styles = StyleSheet.create({
   // 参考画像に合わせ、予定・タスクを大きく見せるホワイトボード。
   boardWrap: {
     position: 'absolute',
-    left: '4%',
-    top: '22%',
-    width: '92%',
-    height: '38%',
+    left: '8.2%',
+    top: '25%',
+    width: '84%',
+    height: '32%',
     zIndex: 8,
     elevation: 8,
     alignItems: 'center',
