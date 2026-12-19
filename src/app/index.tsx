@@ -508,10 +508,10 @@ const styles = StyleSheet.create({
   // モニター枠の内側に合わせて秘書のメッセージを重ねる。
   monitorScreen: {
     position: 'absolute',
-    left: '5%',
-    right: '5%',
-    top: '15%',
-    bottom: '15%',
+    left: '2%',
+    right: '2%',
+    top: '6%',
+    bottom: '6%',
     backgroundColor: '#FFF9E9',
     borderRadius: 5,
     paddingHorizontal: 8,
