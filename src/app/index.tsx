@@ -221,8 +221,17 @@ function OfficeForeground() {
       <View style={styles.monitor}>
         <View pointerEvents="none" style={styles.monitorFrame} />
         <View style={styles.monitorScreen}>
-          <Text style={styles.monitorSecretaryName}>秘書</Text>
-          <Text style={styles.monitorMessage}>おはようございます。本日の予定を確認いたしましょう。</Text>
+          <Text style={styles.monitorPanelTitle}>社長への連絡</Text>
+          <View style={styles.monitorMessages}>
+            <View style={styles.monitorMessageRow}>
+              <Text style={styles.monitorSecretaryName}>秘書</Text>
+              <Text style={styles.monitorMessage}>おはようございます。本日の予定を確認いたしましょう。</Text>
+            </View>
+            <View style={styles.monitorMessageRow}>
+              <Text style={styles.monitorAdvisorName}>社長補佐</Text>
+              <Text style={styles.monitorSubMessage}>今日も無理のないペースで進めよう。</Text>
+            </View>
+          </View>
           <View style={styles.monitorActions}>
             <Pressable
               accessibilityRole="button"
@@ -503,22 +512,54 @@ const styles = StyleSheet.create({
     right: '5%',
     top: '15%',
     bottom: '15%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#FFF9E9',
+    borderRadius: 5,
     paddingHorizontal: 8,
+    paddingVertical: 5,
+    justifyContent: 'center',
+  },
+  monitorPanelTitle: {
+    color: '#263746',
+    fontSize: 8,
+    lineHeight: 10,
+    fontWeight: '800',
+    marginBottom: 3,
+  },
+  monitorMessages: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 3,
+    paddingRight: 48,
+  },
+  monitorMessageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   monitorSecretaryName: {
-    color: '#3E5368',
-    fontSize: 11,
+    color: '#78618F',
+    fontSize: 7,
+    lineHeight: 10,
     fontWeight: '800',
-    marginBottom: 4,
+  },
+  monitorAdvisorName: {
+    color: '#A66B36',
+    fontSize: 7,
+    lineHeight: 10,
+    fontWeight: '800',
   },
   monitorMessage: {
     color: '#263746',
-    fontSize: 10,
-    lineHeight: 15,
+    flex: 1,
+    fontSize: 7,
+    lineHeight: 10,
     fontWeight: '600',
-    textAlign: 'center',
+  },
+  monitorSubMessage: {
+    color: '#263746',
+    flex: 1,
+    fontSize: 7,
+    lineHeight: 10,
   },
   monitorActions: {
     position: 'absolute',
