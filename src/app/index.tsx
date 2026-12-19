@@ -224,7 +224,7 @@ function OfficeScene({ width }: { width: number }) {
       <Image
         source={require('@/assets/images/机.png')}
         resizeMode="cover"
-        style={styles.desksImage}
+        style={styles.officeLayerImage}
       />
 
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
@@ -311,16 +311,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景と机はofficeFrame全体を同じ条件で覆う。
+  // 背景と机は同じサイズで少し縮小して中央に配置。余白用のpaddingは追加しない。
   officeLayerImage: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    zIndex: 0,
+    top: '2%',
+    left: '2%',
+    width: '96%',
+    height: '96%',
   },
   header: {
     minHeight: 62,
@@ -350,7 +347,7 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
     minHeight: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 0,
     position: 'relative',
   },
   greetingRow: {
@@ -413,18 +410,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
     alignItems: 'center',
   },
-  // 机画像をオフィス領域の縦いっぱいに広げ、横は中央で切り取る。
-  // 背景と同じく、縦横比を維持しながら cover で表示する。
-  desksImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    zIndex: 3,
-  },
+  // 机は背景と同じofficeLayerImageスタイルを使う。
   // モニターは中央の手前側デスクに1台だけ置き、机より前面に表示する。
   // モニター全体を少し小さくし、画面内の文字領域を独立して配置する。
   monitor: {
