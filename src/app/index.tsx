@@ -24,7 +24,7 @@ const COLORS = {
   lavender: '#DCCAF0',
 };
 
-// 6席の配置データ。家具はこの配列を使って複製し、奥の列だけ少し小さくする。
+// 参照画像に合わせて、奥に4席・手前に2席を配置する。
 // 参照レイアウトに合わせて、奥に4席・手前に2席を配置する。
 const DESKS = [
   { id: 'back-1', kind: 'desk1', left: '5%', top: '61%', width: '27%', scale: 0.9, chairLeft: '13%', chairTop: '62%', staffLeft: '14%', staffTop: '60%', staff: 0 },
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 4,
     width: '66%',
-    height: '39%',
+    height: '36%',
     left: '17%',
     top: '25%',
     alignItems: 'center',
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   boardSurfaceAnchor: {
     position: 'absolute',
     width: '82%',
-    height: '48%',
+    height: '54%',
     top: '10%',
     left: '9%',
   },
