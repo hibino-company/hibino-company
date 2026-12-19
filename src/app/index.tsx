@@ -24,6 +24,7 @@ const COLORS = {
   lavender: '#DCCAF0',
 };
 
+// 6席の配置データ。家具はこの配列を使って複製し、奥の列だけ少し小さくする。
 const DESKS = [
   { id: 'back-1', kind: 'desk1', left: '1%', top: '38%', width: '31%', scale: 0.88, staff: 0 },
   { id: 'back-2', kind: 'desk2', left: '34.5%', top: '38%', width: '31%', scale: 0.88, staff: 1 },
@@ -88,6 +89,7 @@ function SecretaryGreeting() {
   );
 }
 
+// ホワイトボードの表示内容と表裏切り替えを管理する。支柱・脚は固定してボード面だけ回転させる。
 function Whiteboard() {
   const [showBack, setShowBack] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -189,6 +191,7 @@ function Whiteboard() {
   );
 }
 
+// オフィスの重なり順は「椅子・社員 → 机 → モニター → ホワイトボード」。
 function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
@@ -198,6 +201,7 @@ function OfficeScene({ width }: { width: number }) {
         const character = desk.staff === null ? null : STAFF[desk.staff];
         return (
           <React.Fragment key={desk.id}>
+            {/* 椅子と社員を机より奥に描画し、机に座っているように見せる。 */}
             <Image
               source={require('@/assets/images/椅子.png')}
               resizeMode="cover"
@@ -236,20 +240,7 @@ function OfficeScene({ width }: { width: number }) {
                 />
               </View>
             ) : null}
-            <Image
-              source={require('@/assets/images/モニター.png')}
-              resizeMode="cover"
-              style={[
-                styles.monitor,
-                {
-                  left: `${parseFloat(desk.left) + 12}%`,
-                  top: desk.top === '38%' ? '47%' : '67%',
-                  width: '10%',
-                  aspectRatio: 0.92,
-                  transform: [{ scale: desk.scale }],
-                },
-              ]}
-            />
+            {/* 透明余白を含む家具素材は専用の枠で切り抜いて表示する。 */}
             <View
               style={[
                 styles.deskCrop,
@@ -268,6 +259,12 @@ function OfficeScene({ width }: { width: number }) {
         );
       })}
 
+      {/* モニター素材は共用の1台として表示し、6席のループ内では複製しない。 */ }
+      <Image
+        source={require('@/assets/images/モニター.png')}
+        resizeMode="cover"
+        style={styles.monitor}
+      />
       <Whiteboard />
       <View style={styles.seatCounter}>
         <Text style={styles.seatCounterText}>社員 4 / 6</Text>
@@ -304,6 +301,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
+        {/* 部屋・棚・植物を含む統合背景は画面全体に1枚だけ敷く。 */}
         <Image
           source={require('@/assets/images/背景統合ver.png')}
           resizeMode="cover"
