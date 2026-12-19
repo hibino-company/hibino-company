@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     left: 0,
     backgroundColor: '#343B42',
     borderColor: '#20262B',
-    borderWidth: 2,
+    borderWidth: 1,
     borderRadius: 10,
     shadowColor: '#000',
     shadowOpacity: 0.2,
