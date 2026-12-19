@@ -63,18 +63,6 @@ const NOTICES = [
 ];
 
 export default function HomeScreen() {
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  const onLayout = (e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
-
-  const bg = Image.resolveAssetSource(BG);
-  const scale = box.w && box.h ? Math.max(box.w / bg.width, box.h / bg.height) : 1;
-  const offX = (box.w - bg.width * scale) / 2;
-  const offY = (box.h - bg.height * scale) / 2;
-  const X = (f: number) => offX + f * bg.width * scale;
-  const Y = (f: number) => offY + f * bg.height * scale;
-  const Wd = (f: number) => f * bg.width * scale;
-  const ui = box.w / 390 || 1;
-
   const [calm, setCalm] = useState(false);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setCalm);
@@ -132,13 +120,37 @@ export default function HomeScreen() {
     n > 0 ? <View style={s.badge}><Text style={s.badgeText}>{n}</Text></View> : null;
 
   const b = POS.board;
-  return (
-    <View style={s.root} onLayout={onLayout}>
-      {box.w > 0 ? (
-        <>
-          <ImageBackground source={BG} resizeMode="cover" style={StyleSheet.absoluteFill} />
+    const [box, setBox] = useState({ w: 0, h: 0 });
+  const [bgSize, setBgSize] = useState({ width: 0, height: 0 });
+  const onLayout = (e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+  const scale =
+    box.w && box.h && bgSize.width && bgSize.height
+      ? Math.max(box.w / bgSize.width, box.h / bgSize.height)
+      : 1;
 
-          <View style={[s.greeting, { left: X(POS.greeting.x), top: Y(POS.greeting.y), width: Wd(POS.greeting.w), height: Wd(POS.greeting.h) }]}>
+  const offX = (box.w - bgSize.width * scale) / 2;
+  const offY = (box.h - bgSize.height * scale) / 2;
+
+  const X = (f: number) => offX + f * bgSize.width * scale;
+  const Y = (f: number) => offY + f * bgSize.height * scale;
+  const Wd = (f: number) => f * bgSize.width * scale;
+  const ui = box.w / 390 || 1;
+
+  return (
+  <View style={s.root} onLayout={onLayout}>
+    {box.w > 0 ? (
+      <ImageBackground
+        source={BG}
+        resizeMode="cover"
+        style={StyleSheet.absoluteFill}
+        onLoad={(event) => {
+          const { width, height } = event.nativeEvent.source;
+          setBgSize({ width, height });
+        }}
+      />
+    ) : null}
+    {box.w > 0 && bgSize.width > 0 && bgSize.height > 0 ? (
+      <>           <View style={[s.greeting, { left: X(POS.greeting.x), top: Y(POS.greeting.y), width: Wd(POS.greeting.w), height: Wd(POS.greeting.h) }]}>
             <Text style={[s.greetingText, { fontSize: 19 * ui }]}>おはようございます、社長！</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="お知らせ（未読1件）" style={[s.topIcon, { left: X(POS.bell.x), top: Y(POS.bell.y) }]}>
