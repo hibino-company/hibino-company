@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import StaffCharacter from '@/components/StaffCharacter';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Task } from '@/types/task';
-import { getTasksByDate, getAnytimeTasks, setTaskCompleted } from '@/lib/database/tasks';
+import { getTasksByDate, getAllTasks, setTaskCompleted } from '@/lib/database/tasks';
 
 const COLORS = {
   honey: '#F5C842',
@@ -227,7 +227,7 @@ function StickyTask({ task, index, onRemove, trashRef }: {
 function Whiteboard() {
   const [showBack, setShowBack] = useState(false);
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
-  const [anytimeTasks, setAnytimeTasks] = useState<Task[]>([]);
+  const [futureAndAnytimeTasks, setFutureAndAnytimeTasks] = useState<Task[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const trashRef = useRef<React.ElementRef<typeof View>>(null);
   const rotation = useRef(new Animated.Value(0)).current;
@@ -236,12 +236,14 @@ function Whiteboard() {
     try {
       const today = new Date();
       const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const [todayItems, anytimeItems] = await Promise.all([
+      const [todayItems, allItems] = await Promise.all([
         getTasksByDate(todayString),
-        getAnytimeTasks(),
+        getAllTasks(),
       ]);
       setTodayTasks(todayItems);
-      setAnytimeTasks(anytimeItems);
+      setFutureAndAnytimeTasks(
+        allItems.filter(task => !task.isCompleted && (task.dueDate === null || task.dueDate > todayString)),
+      );
     } catch (error) {
       Alert.alert('読み込みエラー', 'ホワイトボードのタスクを読み込めませんでした。');
     }
@@ -265,7 +267,7 @@ function Whiteboard() {
     onPanResponderRelease: (_event, gesture) => { if (Math.abs(gesture.dy) > 24) flip(); },
   }), [flip]);
   const rotateX = rotation.interpolate({ inputRange: [-90, 0, 90], outputRange: ['-90deg', '0deg', '90deg'] });
-  const tasks = showBack ? anytimeTasks : todayTasks;
+  const tasks = showBack ? futureAndAnytimeTasks : todayTasks;
   const removeTask = async (task: Task) => {
     try {
       // ゴミ箱に入れたタスクは削除せず、完了履歴として保存する。
@@ -282,7 +284,7 @@ function Whiteboard() {
           <Animated.View style={[styles.boardSurface, { transform: [{ perspective: 700 }, { rotateX }] }]}>
             <View style={styles.boardHeadingRow}>
               <View style={styles.boardCalendarIcon}><Text style={styles.boardCalendarGlyph}>{showBack ? '＋' : '▦'}</Text></View>
-              <Text style={styles.boardTitle}>{showBack ? 'いつでもタスク' : '今日のスケジュール'}</Text>
+              <Text style={styles.boardTitle}>{showBack ? 'タスク一覧' : '今日のスケジュール'}</Text>
             </View>
             {!showBack && (
               <View style={styles.boardScheduleList}>
@@ -293,7 +295,7 @@ function Whiteboard() {
             <View style={styles.boardDivider} />
             <View style={styles.boardTaskHeading}>
               <View style={styles.boardCheckIcon}><Text style={styles.boardCheckGlyph}>✓</Text></View>
-              <Text style={styles.boardTitle}>{showBack ? 'いつでもタスク' : '今日のタスク'}</Text>
+              <Text style={styles.boardTitle}>{showBack ? '期限なし・今後のタスク' : '今日のタスク'}</Text>
             </View>
             <View style={styles.boardStickyNotesRow}>
               {tasks.length === 0 ? (
