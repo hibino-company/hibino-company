@@ -79,122 +79,62 @@ function SecretaryGreeting() {
 // ホワイトボードの表示内容と表裏切り替えを管理する。支柱・脚は固定してボード面だけ回転させる。
 function Whiteboard() {
   const [showBack, setShowBack] = useState(false);
+  const [todayTasks, setTodayTasks] = useState(['資料作成', '進捗確認', '請求書送付', 'サイト修正']);
+  const [anytimeTasks, setAnytimeTasks] = useState(['書類の整理', '備品の確認', 'アイデアをまとめる']);
   const [isAnimating, setIsAnimating] = useState(false);
   const rotation = useRef(new Animated.Value(0)).current;
-
   const flip = useCallback(() => {
     if (isAnimating) return;
     setIsAnimating(true);
-    Animated.timing(rotation, {
-      toValue: 90,
-      duration: 180,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (!finished) {
-        setIsAnimating(false);
-        rotation.setValue(0);
-        return;
-      }
+    Animated.timing(rotation, { toValue: 90, duration: 180, useNativeDriver: true }).start(({ finished }) => {
+      if (!finished) { setIsAnimating(false); rotation.setValue(0); return; }
       setShowBack(value => !value);
       rotation.setValue(-90);
-      Animated.timing(rotation, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }).start(() => setIsAnimating(false));
+      Animated.timing(rotation, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setIsAnimating(false));
     });
   }, [isAnimating, rotation]);
-
   const panResponder = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, gesture) =>
-      Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
-    onPanResponderRelease: (_event, gesture) => {
-      if (Math.abs(gesture.dy) > 24) flip();
-    },
+    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+    onPanResponderRelease: (_event, gesture) => { if (Math.abs(gesture.dy) > 24) flip(); },
   }), [flip]);
-
-  const rotateX = rotation.interpolate({
-    inputRange: [-90, 0, 90],
-    outputRange: ['-90deg', '0deg', '90deg'],
-  });
-
-  const tasks = showBack
-    ? ['書類の整理', '備品の確認', 'アイデアをまとめる']
-    : ['資料作成', '進捗確認', '請求書送付', 'サイト修正'];
-
+  const rotateX = rotation.interpolate({ inputRange: [-90, 0, 90], outputRange: ['-90deg', '0deg', '90deg'] });
+  const tasks = showBack ? anytimeTasks : todayTasks;
+  const removeTask = (task: string) => {
+    if (showBack) setAnytimeTasks(current => current.filter(item => item !== task));
+    else setTodayTasks(current => current.filter(item => item !== task));
+  };
   return (
     <View style={styles.boardWrap} pointerEvents="box-none">
       <View style={styles.boardSurfaceAnchor} {...panResponder.panHandlers}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="ホワイトボード。タップまたは上下にスワイプして裏返す"
-          onPress={flip}
-          disabled={isAnimating}
-          style={styles.boardTouchArea}
-        >
-          <Animated.View
-            style={[
-              styles.boardSurface,
-              { transform: [{ perspective: 700 }, { rotateX }] },
-            ]}
-          >
+        <Pressable accessibilityRole="button" accessibilityLabel="ホワイトボード。タップまたは上下にスワイプして裏返す" onPress={flip} disabled={isAnimating} style={styles.boardTouchArea}>
+          <Animated.View style={[styles.boardSurface, { transform: [{ perspective: 700 }, { rotateX }] }]}>
             <View style={styles.boardHeadingRow}>
-              {showBack ? (
-                <View style={styles.boardCalendarIcon}>
-                  <Text style={styles.boardCalendarGlyph}>＋</Text>
-                </View>
-              ) : (
-                <View style={styles.boardCalendarIcon}>
-                  <Text style={styles.boardCalendarGlyph}>▦</Text>
-                </View>
-              )}
-              <Text style={styles.boardTitle}>
-                {showBack ? 'いつでもタスク' : '今日のスケジュール'}
-              </Text>
+              <View style={styles.boardCalendarIcon}><Text style={styles.boardCalendarGlyph}>{showBack ? '＋' : '▦'}</Text></View>
+              <Text style={styles.boardTitle}>{showBack ? 'いつでもタスク' : '今日のスケジュール'}</Text>
             </View>
-
             {!showBack && (
               <View style={styles.boardScheduleList}>
-                <View style={styles.boardScheduleRow}>
-                  <Text style={styles.boardScheduleTime}>10:00</Text>
-                  <Text style={styles.boardSchedule}>企画会議</Text>
-                </View>
-                <View style={styles.boardScheduleRow}>
-                  <Text style={styles.boardScheduleTime}>14:00</Text>
-                  <Text style={styles.boardSchedule}>打ち合わせ</Text>
-                </View>
+                <View style={styles.boardScheduleRow}><Text style={styles.boardScheduleTime}>10:00</Text><Text style={styles.boardSchedule}>企画会議</Text></View>
+                <View style={styles.boardScheduleRow}><Text style={styles.boardScheduleTime}>14:00</Text><Text style={styles.boardSchedule}>打ち合わせ</Text></View>
               </View>
             )}
-
             <View style={styles.boardDivider} />
             <View style={styles.boardTaskHeading}>
-              <View style={styles.boardCheckIcon}>
-                <Text style={styles.boardCheckGlyph}>✓</Text>
-              </View>
+              <View style={styles.boardCheckIcon}><Text style={styles.boardCheckGlyph}>✓</Text></View>
               <Text style={styles.boardTitle}>今日のタスク</Text>
             </View>
-
             <View style={styles.boardStickyNotesRow}>
               {tasks.map((task, index) => (
-                <View
-                  key={task}
-                  style={[
-                    styles.boardStickyNote,
-                    styles[`boardStickyNote${(index % 4) + 1}`],
-                  ]}
-                >
-                  <View style={[styles.boardStickyPin, styles[`boardStickyPin${(index % 4) + 1}`]]} />
+                <Pressable key={task} onPress={(event) => { event.stopPropagation(); removeTask(task); }} style={[styles.boardStickyNote, styles['boardStickyNote' + ((index % 4) + 1)]]}>
+                  <View style={[styles.boardStickyPin, styles['boardStickyPin' + ((index % 4) + 1)]]} />
                   <Text style={styles.boardTask}>{task}</Text>
-                  {showBack && index < 3 ? (
-                    <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index]}</Text>
-                  ) : null}
+                  {showBack ? <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index % 3]}</Text> : null}
                   <View style={styles.boardStickyFold} />
-                </View>
+                </Pressable>
               ))}
             </View>
-            <Text style={styles.boardHint}>
-              {showBack ? 'タップして表に戻る' : 'タップして裏返す'}
-            </Text>
+            <View style={styles.boardTrash}><Text style={styles.boardTrashGlyph}>🗑️</Text></View>
+            <Text style={styles.boardHint}>付箋をタップするとゴミ箱へ移動</Text>
           </Animated.View>
         </Pressable>
       </View>
@@ -830,6 +770,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#DCE4B7',
     transform: [{ rotate: '0.8deg' }],
   },
+  boardTrash: {
+    position: 'absolute',
+    right: 5,
+    bottom: 3,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#E8D8C8',
+    borderWidth: 1.5,
+    borderColor: '#A98255',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 20,
+    elevation: 5,
+  },
+  boardTrashGlyph: { fontSize: 19 },
   boardStickyPin: {
     position: 'absolute',
     top: 3,
