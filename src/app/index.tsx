@@ -173,12 +173,12 @@ function Whiteboard() {
   );
 }
 
-// 社員は奥の机より手前、手前の椅子・机より奥に配置する。
-function OfficeStaffLayer({ width }: { width: number }) {
+// 奥・手前の社員を別レイヤーとして描画する。
+function OfficeStaffLayer({ width, row }: { width: number; row: 'back' | 'front' }) {
   return (
     <View style={styles.officeFrame}>
-      {/* 先に社員を全員描画。椅子は統合背景に含まれるため個別画像を置かない。 */}
       {STAFF_SEATS.map((desk, index) => {
+        if (!desk.id.startsWith(`${row}-`)) return null;
         const character = desk.staff === null ? null : STAFF[desk.staff];
         if (!character) return null;
         return (
@@ -282,7 +282,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
-        {/* 背景 → 奥の椅子 → 奥の机 → 社員 → 手前の椅子 → 手前の机 の順に重ねる。 */}
+        {/* 奥から手前へ：背景 → 奥の椅子 → 奥の社員 → 奥の机 → 手前の椅子 → 手前の社員 → 手前の机。 */}
         <Image
           source={require('@/assets/images/背景.png')}
           resizeMode="cover"
@@ -295,25 +295,28 @@ export default function HomeScreen() {
           style={[styles.screenLayerImage, styles.layer2]}
           pointerEvents="none"
         />
+        <View pointerEvents="box-none" style={styles.backStaffLayer}>
+          <OfficeStaffLayer width={width} row="back" />
+        </View>
         <Image
           source={require('@/assets/images/奥の机.png')}
           resizeMode="cover"
           style={[styles.screenLayerImage, styles.layer3]}
           pointerEvents="none"
         />
-        <View style={styles.main}>
-          <OfficeStaffLayer width={width} />
-        </View>
         <Image
           source={require('@/assets/images/手前の椅子.png')}
           resizeMode="cover"
           style={[styles.screenLayerImage, styles.layer4]}
           pointerEvents="none"
         />
+        <View pointerEvents="box-none" style={styles.frontStaffLayer}>
+          <OfficeStaffLayer width={width} row="front" />
+        </View>
         <Image
           source={require('@/assets/images/手前の机.png')}
           resizeMode="cover"
-          style={[styles.screenLayerImage, styles.layer5]}
+          style={[styles.screenLayerImage, styles.layer6]}
           pointerEvents="none"
         />
         <View pointerEvents="box-none" style={styles.officeForeground}>
@@ -334,7 +337,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 5枚すべて同じ画面全体の領域に配置。余白・paddingなし。
+  // 家具画像はすべて同じ画面全体の領域に配置。余白・paddingなし。
   screenLayerImage: {
     position: 'absolute',
     top: 0,
@@ -347,16 +350,27 @@ const styles = StyleSheet.create({
   // Androidでも前後関係が崩れないよう、zIndexとelevationを同じ順番にする。
   layer1: { zIndex: 0, elevation: 0 },
   layer2: { zIndex: 1, elevation: 1 },
-  layer3: { zIndex: 2, elevation: 2 },
+  layer3: { zIndex: 3, elevation: 3 },
   layer4: { zIndex: 4, elevation: 4 },
-  layer5: { zIndex: 5, elevation: 5 },
+  layer6: { zIndex: 6, elevation: 6 },
+  backStaffLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 2,
+    elevation: 2,
+  },
+  frontStaffLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 5,
+    elevation: 5,
+  },
   officeForeground: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 66,
     left: 0,
-    zIndex: 6,
+    zIndex: 7,
+    elevation: 7,
   },
   header: {
     zIndex: 6,
@@ -383,13 +397,6 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
     transform: [{ scale: 0.97 }],
-  },
-  main: {
-    flex: 1,
-    minHeight: 0,
-    paddingHorizontal: 0,
-    position: 'relative',
-    zIndex: 3,
   },
   greetingRow: {
     flexDirection: 'row',
@@ -628,7 +635,8 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   bottomNav: {
-    zIndex: 7,
+    zIndex: 8,
+    elevation: 8,
     minHeight: 66,
     paddingTop: 6,
     paddingBottom: 3,
