@@ -76,6 +76,55 @@ function SecretaryGreeting() {
   );
 }
 
+function StickyTask({ task, index, onRemove, showDate }: {
+  task: string;
+  index: number;
+  onRemove: () => void;
+  showDate: boolean;
+}) {
+  const drag = useRef(new Animated.ValueXY()).current;
+  const responder = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, gesture) =>
+      Math.abs(gesture.dx) + Math.abs(gesture.dy) > 8,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderMove: (_event, gesture) => {
+      drag.setValue({ x: gesture.dx, y: gesture.dy });
+    },
+    onPanResponderRelease: (_event, gesture) => {
+      if (gesture.dy > 24 && gesture.dx > -55) {
+        onRemove();
+      } else {
+        Animated.spring(drag, {
+          toValue: { x: 0, y: 0 },
+          useNativeDriver: true,
+          speed: 22,
+          bounciness: 5,
+        }).start();
+      }
+    },
+  }), [drag, onRemove]);
+
+  return (
+    <Animated.View
+      {...responder.panHandlers}
+      style={[{ flex: 1, transform: drag.getTranslateTransform() }]}
+    >
+      <Pressable
+        onPress={(event) => {
+          event.stopPropagation();
+          onRemove();
+        }}
+        style={[styles.boardStickyNote, styles['boardStickyNote' + ((index % 4) + 1)]]}
+      >
+        <View style={[styles.boardStickyPin, styles['boardStickyPin' + ((index % 4) + 1)]]} />
+        <Text style={styles.boardTask}>{task}</Text>
+        {showDate ? <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index % 3]}</Text> : null}
+        <View style={styles.boardStickyFold} />
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 // ホワイトボードの表示内容と表裏切り替えを管理する。支柱・脚は固定してボード面だけ回転させる。
 function Whiteboard() {
   const [showBack, setShowBack] = useState(false);
@@ -125,12 +174,13 @@ function Whiteboard() {
             </View>
             <View style={styles.boardStickyNotesRow}>
               {tasks.map((task, index) => (
-                <Pressable key={task} onPress={(event) => { event.stopPropagation(); removeTask(task); }} style={[styles.boardStickyNote, styles['boardStickyNote' + ((index % 4) + 1)]]}>
-                  <View style={[styles.boardStickyPin, styles['boardStickyPin' + ((index % 4) + 1)]]} />
-                  <Text style={styles.boardTask}>{task}</Text>
-                  {showBack ? <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index % 3]}</Text> : null}
-                  <View style={styles.boardStickyFold} />
-                </Pressable>
+                <StickyTask
+                  key={task}
+                  task={task}
+                  index={index}
+                  showDate={showBack}
+                  onRemove={() => removeTask(task)}
+                />
               ))}
             </View>
             <View style={styles.boardTrash}><Text style={styles.boardTrashGlyph}>🗑️</Text></View>
