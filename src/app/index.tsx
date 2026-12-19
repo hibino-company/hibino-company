@@ -197,8 +197,7 @@ function OfficeScene({ width }: { width: number }) {
     <View style={styles.officeFrame}>
 
       {DESKS.map((desk, index) => {
-        const chairWidth = width * (desk.scale === 1 ? 0.12 : 0.105);
-        const character = desk.staff === null ? null : STAFF[desk.staff];
+        const chairWidth = width * (desk.scale > 1 ? 0.12 : 0.105);         const character = desk.staff === null ? null : STAFF[desk.staff];
         return (
           <React.Fragment key={desk.id}>
             {/* 椅子と社員を机より奥に描画し、机に座っているように見せる。 */}
@@ -231,7 +230,7 @@ function OfficeScene({ width }: { width: number }) {
                   index={index}
                   color={character.color}
                   label={character.label}
-                  size={width * (desk.scale === 1 ? 0.09 : 0.08)}
+                  size={width * (desk.scale > 1 ? 0.09 : 0.08)}
                   tapLine={character.tap}
                   pinchLine={character.pinch}
                   calm={false}
@@ -330,8 +329,12 @@ const styles = StyleSheet.create({
   },
   // 背景は画面全体を覆い、ヘッダーやオフィスの背面に固定する。
   fullScreenBackground: {
-    ...StyleSheet.absoluteFillObject,
-  },
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+},
   header: {
     minHeight: 62,
     paddingHorizontal: 20,
