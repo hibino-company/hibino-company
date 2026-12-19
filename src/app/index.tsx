@@ -337,8 +337,8 @@ function OfficeForeground() {
             </View>
             <View style={styles.monitorGreetingBubble}>
               <Text style={styles.monitorSecretaryName}>秘書</Text>
-              <Text style={styles.monitorMessage}>おはようございます、社長！</Text>
-              <Text style={styles.monitorSubMessage}>本日もよろしくお願いいたします。</Text>
+              <Text style={styles.monitorMessage} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>おはようございます、社長！</Text>
+              <Text style={styles.monitorSubMessage} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>本日もよろしくお願いいたします。</Text>
             </View>
           </View>
 
@@ -365,15 +365,15 @@ function OfficeForeground() {
                 <Text style={styles.monitorNoticeBadgeText}>2</Text>
               </View>
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="設定"
-              style={styles.monitorSettingsButton}
-              onPress={() => Alert.alert('設定', '設定画面は準備中です。')}
-            >
-              <Text style={styles.monitorSettingsGlyph}>⚙</Text>
-            </Pressable>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="設定"
+            style={styles.monitorSettingsButton}
+            onPress={() => Alert.alert('設定', '設定画面は準備中です。')}
+          >
+            <Text style={styles.monitorSettingsGlyph}>⚙</Text>
+          </Pressable>
         </View>
       </View>
       <Whiteboard />
@@ -640,6 +640,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     justifyContent: 'center',
   },
+  // 設定ボタンをモニター画面の右上に固定する。
   // モニター内は、上に秘書の吹き出し・下にお知らせを置く2段構成。
   monitorGreetingRow: {
     flex: 1.15,
@@ -695,6 +696,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     fontWeight: '800',
+    paddingRight: 22,
   },
   monitorSubMessage: {
     color: COLORS.ink,
@@ -738,9 +740,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.paper,
   },
   monitorSettingsButton: {
-    width: '11%',
-    aspectRatio: 1,
-    maxHeight: '95%',
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    width: 25,
+    height: 25,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
