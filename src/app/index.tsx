@@ -346,11 +346,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  layer1: { zIndex: 0 },
-  layer2: { zIndex: 1 },
-  layer3: { zIndex: 2 },
-  layer4: { zIndex: 4 },
-  layer5: { zIndex: 5 },
+  // Androidでも前後関係が崩れないよう、zIndexとelevationを同じ順番にする。
+  layer1: { zIndex: 0, elevation: 0 },
+  layer2: { zIndex: 1, elevation: 1 },
+  layer3: { zIndex: 2, elevation: 2 },
+  layer4: { zIndex: 4, elevation: 4 },
+  layer5: { zIndex: 5, elevation: 5 },
   officeForeground: {
     position: 'absolute',
     top: 0,
