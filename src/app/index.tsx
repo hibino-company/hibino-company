@@ -28,12 +28,12 @@ const COLORS = {
 // 参照レイアウトに合わせて、奥に4席・手前に2席を配置する。
 // 机と椅子は奥・手前ともに横3席ずつ、合計6席で配置する。
 const DESKS = [
-  { id: 'back-1', kind: 'desk1', left: '0%', top: '61%', width: '34%', scale: 0.94, chairLeft: '10%', chairTop: '62%', staffLeft: '11%', staffTop: '60%', staff: 0 },
-  { id: 'back-2', kind: 'desk2', left: '33%', top: '61%', width: '34%', scale: 0.94, chairLeft: '43%', chairTop: '62%', staffLeft: '44%', staffTop: '60%', staff: 1 },
-  { id: 'back-3', kind: 'desk1', left: '66%', top: '61%', width: '34%', scale: 0.94, chairLeft: '76%', chairTop: '62%', staffLeft: '77%', staffTop: '60%', staff: null },
-  { id: 'front-1', kind: 'desk2', left: '0%', top: '77%', width: '34%', scale: 1.05, chairLeft: '10%', chairTop: '80%', staffLeft: '11%', staffTop: '78%', staff: 2 },
-  { id: 'front-2', kind: 'desk1', left: '33%', top: '77%', width: '34%', scale: 1.05, chairLeft: '43%', chairTop: '80%', staffLeft: '44%', staffTop: '78%', staff: 3 },
-  { id: 'front-3', kind: 'desk2', left: '66%', top: '77%', width: '34%', scale: 1.05, chairLeft: '76%', chairTop: '80%', staffLeft: '77%', staffTop: '78%', staff: null },
+  { id: 'back-1', kind: 'desk1', left: '0%', top: '61%', width: '34%', scale: 0.94, staffLeft: '11%', staffTop: '60%', staff: 0 },
+  { id: 'back-2', kind: 'desk2', left: '33%', top: '61%', width: '34%', scale: 0.94, staffLeft: '44%', staffTop: '60%', staff: 1 },
+  { id: 'back-3', kind: 'desk1', left: '66%', top: '61%', width: '34%', scale: 0.94, staffLeft: '77%', staffTop: '60%', staff: null },
+  { id: 'front-1', kind: 'desk2', left: '0%', top: '77%', width: '34%', scale: 1.05, staffLeft: '11%', staffTop: '78%', staff: 2 },
+  { id: 'front-2', kind: 'desk1', left: '33%', top: '77%', width: '34%', scale: 1.05, staffLeft: '44%', staffTop: '78%', staff: 3 },
+  { id: 'front-3', kind: 'desk2', left: '66%', top: '77%', width: '34%', scale: 1.05, staffLeft: '77%', staffTop: '78%', staff: null },
 ] as const;
 
 const STAFF = [
@@ -65,14 +65,6 @@ function Header() {
         <Text style={styles.headerEyebrow}>HIBINO COMPANY</Text>
         <Text style={styles.dateText}>{today}</Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="設定"
-        onPress={() => Alert.alert('設定', '設定画面は今回の実装対象外です。')}
-        style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.settingsIcon}>⚙</Text>
-      </Pressable>
     </View>
   );
 }
@@ -135,11 +127,9 @@ function Whiteboard() {
 
   return (
     <View style={styles.boardWrap} pointerEvents="box-none">
-      <Image
-        source={require('@/assets/images/ホワイトボード.png')}
-        resizeMode="contain"
-        style={styles.boardImage}
-      />
+      {/* ボード本体・フレーム・脚は画像を使わずコードで描画する。 */}
+      <View pointerEvents="none" style={styles.boardStand} />
+      <View pointerEvents="none" style={styles.boardFrame} />
       <View
         style={styles.boardSurfaceAnchor}
         {...panResponder.panHandlers}
@@ -193,74 +183,62 @@ function Whiteboard() {
   );
 }
 
-// オフィスの重なり順は「背景 → モニター → ホワイトボード → 椅子 → 社員 → 机」。
+// 重なり順：統合背景（椅子を含む）→社員→机。モニターとホワイトボードは前面に配置。
 function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
-
+      {/* 先に社員を全員描画。椅子は統合背景に含まれるため個別画像を置かない。 */}
       {DESKS.map((desk, index) => {
-        const chairWidth = width * (desk.scale > 1 ? 0.125 : 0.11);         const character = desk.staff === null ? null : STAFF[desk.staff];
+        const character = desk.staff === null ? null : STAFF[desk.staff];
+        if (!character) return null;
         return (
-          <React.Fragment key={desk.id}>
-            {/* 椅子と社員を机より奥に描画し、机に座っているように見せる。 */}
-            <Image
-              source={require('@/assets/images/椅子.png')}
-              resizeMode="cover"
-              style={[
-                styles.chair,
-                {
-                  left: desk.chairLeft,
-                  top: desk.chairTop,
-                  width: chairWidth,
-                  height: chairWidth * 1.6,
-                },
-              ]}
+          <View
+            key={desk.id}
+            style={[
+              styles.staffSeat,
+              {
+                left: desk.staffLeft,
+                top: desk.staffTop,
+                transform: [{ scale: desk.scale }],
+              },
+            ]}
+          >
+            <StaffCharacter
+              id={character.id}
+              index={index}
+              color={character.color}
+              label={character.label}
+              size={width * (desk.scale > 1 ? 0.092 : 0.082)}
+              tapLine={character.tap}
+              pinchLine={character.pinch}
+              calm={false}
+              resting={false}
+              registerTouch={() => false}
             />
-            {character ? (
-              <View
-                style={[
-                  styles.staffSeat,
-                  {
-                    left: desk.staffLeft,
-                    top: desk.staffTop,
-                    transform: [{ scale: desk.scale }],
-                  },
-                ]}
-              >
-                <StaffCharacter
-                  id={character.id}
-                  index={index}
-                  color={character.color}
-                  label={character.label}
-                  size={width * (desk.scale > 1 ? 0.092 : 0.082)}
-                  tapLine={character.tap}
-                  pinchLine={character.pinch}
-                  calm={false}
-                  resting={false}
-                  registerTouch={() => false}
-                />
-              </View>
-            ) : null}
-            {/* 透明余白を含む家具素材は専用の枠で切り抜いて表示する。 */}
-            <View
-              style={[
-                styles.deskCrop,
-                {
-                  left: desk.left,
-                  top: desk.top,
-                  width: desk.width,
-                  aspectRatio: 1.48,
-                  transform: [{ scale: desk.scale }],
-                },
-              ]}
-            >
-              <Image source={deskSource[desk.kind]} resizeMode="cover" style={styles.deskImage} />
-            </View>
-          </React.Fragment>
+          </View>
         );
       })}
 
-      {/* モニターは上部中央に1台だけ配置し、秘書の案内を画面内に表示する。 */}
+      {/* 社員の手前に机をまとめて描画する。 */}
+      {DESKS.map(desk => (
+        <View
+          key={desk.id}
+          style={[
+            styles.deskCrop,
+            {
+              left: desk.left,
+              top: desk.top,
+              width: desk.width,
+              aspectRatio: 1.48,
+              transform: [{ scale: desk.scale }],
+            },
+          ]}
+        >
+          <Image source={deskSource[desk.kind]} resizeMode="cover" style={styles.deskImage} />
+        </View>
+      ))}
+
+      {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
       <View style={styles.monitor}>
         <Image
           source={require('@/assets/images/モニター.png')}
@@ -270,6 +248,26 @@ function OfficeScene({ width }: { width: number }) {
         <View style={styles.monitorScreen}>
           <Text style={styles.monitorSecretaryName}>秘書</Text>
           <Text style={styles.monitorMessage}>おはようございます。本日の予定を確認いたしましょう。</Text>
+          <View style={styles.monitorActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="お知らせ"
+              style={styles.monitorAction}
+              onPress={() => Alert.alert('お知らせ', '新しいお知らせはありません。')}
+            >
+              <Text style={styles.monitorActionIcon}>♢</Text>
+              <Text style={styles.monitorActionLabel}>お知らせ</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="設定"
+              style={styles.monitorAction}
+              onPress={() => Alert.alert('設定', '設定画面はこれから作成します。')}
+            >
+              <Text style={styles.monitorActionIcon}>⚙</Text>
+              <Text style={styles.monitorActionLabel}>設定</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
       <Whiteboard />
@@ -311,7 +309,7 @@ export default function HomeScreen() {
       <View style={styles.screen}>
         {/* 部屋・棚・植物を含む統合背景は画面全体に1枚だけ敷く。 */}
         <Image
-          source={require('@/assets/images/背景統合ver.png')}
+          source={require('@/assets/images/背景（いす）.png')}
           resizeMode="cover"
           style={styles.fullScreenBackground}
         />
@@ -362,20 +360,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     marginTop: 3,
-  },
-  settingsButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: COLORS.card,
-    borderWidth: 1.5,
-    borderColor: COLORS.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  settingsIcon: {
-    color: COLORS.ink,
-    fontSize: 23,
   },
   pressed: {
     opacity: 0.7,
@@ -448,12 +432,12 @@ const styles = StyleSheet.create({
   },
   staffSeat: {
     position: 'absolute',
-    zIndex: 6,
+    zIndex: 2,
     alignItems: 'center',
   },
   deskCrop: {
     position: 'absolute',
-    zIndex: 7,
+    zIndex: 3,
     overflow: 'hidden',
   },
   deskImage: {
@@ -468,7 +452,7 @@ const styles = StyleSheet.create({
     top: '1%',
     width: '62%',
     aspectRatio: 2.65,
-    zIndex: 3,
+    zIndex: 5,
   },
   monitorImage: {
     width: '100%',
@@ -498,18 +482,63 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
+  monitorActions: {
+    position: 'absolute',
+    right: 2,
+    top: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  monitorAction: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 25,
+  },
+  monitorActionIcon: {
+    color: '#3E5368',
+    fontSize: 14,
+    fontWeight: '800',
+    lineHeight: 15,
+  },
+  monitorActionLabel: {
+    color: '#3E5368',
+    fontSize: 6,
+    lineHeight: 8,
+  },
   boardWrap: {
     position: 'absolute',
-    zIndex: 4,
+    zIndex: 8,
     width: '66%',
     height: '36%',
     left: '17%',
     top: '25%',
     alignItems: 'center',
   },
-  boardImage: {
+  boardStand: {
+    position: 'absolute',
+    width: '8%',
+    height: '28%',
+    left: '46%',
+    bottom: '0%',
+    backgroundColor: '#A9A9A5',
+    borderRadius: 5,
+    borderWidth: 1.5,
+    borderColor: '#656A6A',
+  },
+  boardFrame: {
+    position: 'absolute',
     width: '100%',
-    height: '100%',
+    height: '70%',
+    top: '5%',
+    backgroundColor: '#D7D9D5',
+    borderColor: '#626A6B',
+    borderWidth: 3,
+    borderRadius: 7,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 3 },
   },
   boardSurfaceAnchor: {
     position: 'absolute',
