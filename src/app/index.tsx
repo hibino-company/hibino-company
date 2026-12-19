@@ -286,14 +286,14 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
+        {/* 背景画像を画面全体に広げる。 */}
+        <Image
+          source={require('@/assets/images/背景（いす）.png')}
+          resizeMode="cover"
+          style={styles.fullScreenBackground}
+        />
         <Header />
         <View style={styles.main}>
-          {/* 背景はオフィス部分の中に収め、ヘッダーや下部メニューまで広がらないようにする。 */}
-          <Image
-            source={require('@/assets/images/背景（いす）.png')}
-            resizeMode="contain"
-            style={styles.fullScreenBackground}
-          />
           <OfficeScene width={width} />
         </View>
         <BottomNavigation />
@@ -311,13 +311,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景はオフィス領域いっぱいに近い大きさで表示する。
+  // 背景画像を画面の端から端まで表示する。
   fullScreenBackground: {
     position: 'absolute',
-    width: '95%',
-    height: '95%',
-    top: '2.5%',
-    left: '2.5%',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     zIndex: 0,
   },
   header: {
