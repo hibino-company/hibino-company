@@ -192,14 +192,9 @@ function Whiteboard() {
 function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
-      <Image
-        source={require('@/assets/images/背景統合ver.png')}
-        resizeMode="contain"
-        style={styles.officeBackground}
-      />
 
       {DESKS.map((desk, index) => {
-        const chairWidth = width * (desk.scale === 1 ? 0.13 : 0.115);
+        const chairWidth = width * (desk.scale === 1 ? 0.12 : 0.105);
         const character = desk.staff === null ? null : STAFF[desk.staff];
         return (
           <React.Fragment key={desk.id}>
@@ -209,10 +204,10 @@ function OfficeScene({ width }: { width: number }) {
               style={[
                 styles.chair,
                 {
-                  left: `${parseFloat(desk.left) + 9.5}%`,
-                  top: desk.top === '38%' ? '41%' : '60%',
+                  left: `${parseFloat(desk.left) + 10}%`,
+                  top: desk.top === '38%' ? '44%' : '65%',
                   width: chairWidth,
-                  height: chairWidth * 1.1,
+                  height: chairWidth * 1.6,
                 },
               ]}
             />
@@ -221,8 +216,8 @@ function OfficeScene({ width }: { width: number }) {
                 style={[
                   styles.staffSeat,
                   {
-                    left: `${parseFloat(desk.left) + 10.5}%`,
-                    top: desk.top === '38%' ? '42%' : '61%',
+                    left: `${parseFloat(desk.left) + 11}%`,
+                    top: desk.top === '38%' ? '44%' : '65%',
                     transform: [{ scale: desk.scale }],
                   },
                 ]}
@@ -232,7 +227,7 @@ function OfficeScene({ width }: { width: number }) {
                   index={index}
                   color={character.color}
                   label={character.label}
-                  size={width * (desk.scale === 1 ? 0.105 : 0.092)}
+                  size={width * (desk.scale === 1 ? 0.09 : 0.08)}
                   tapLine={character.tap}
                   pinchLine={character.pinch}
                   calm={false}
@@ -242,19 +237,33 @@ function OfficeScene({ width }: { width: number }) {
               </View>
             ) : null}
             <Image
-              source={deskSource[desk.kind]}
-              resizeMode="contain"
+              source={require('@/assets/images/モニター.png')}
+              resizeMode="cover"
               style={[
-                styles.desk,
+                styles.monitor,
                 {
-                  left: desk.left,
-                  top: desk.top,
-                  width: desk.width,
-                  aspectRatio: 960 / 1050,
+                  left: `${parseFloat(desk.left) + 12}%`,
+                  top: desk.top === '38%' ? '47%' : '67%',
+                  width: '10%',
+                  aspectRatio: 0.92,
                   transform: [{ scale: desk.scale }],
                 },
               ]}
             />
+            <View
+              style={[
+                styles.deskCrop,
+                {
+                  left: desk.left,
+                  top: desk.top,
+                  width: desk.width,
+                  aspectRatio: 1.52,
+                  transform: [{ scale: desk.scale }],
+                },
+              ]}
+            >
+              <Image source={deskSource[desk.kind]} resizeMode="cover" style={styles.deskImage} />
+            </View>
           </React.Fragment>
         );
       })}
@@ -295,6 +304,11 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.screen}>
+        <Image
+          source={require('@/assets/images/背景統合ver.png')}
+          resizeMode="cover"
+          style={styles.fullScreenBackground}
+        />
         <Header />
         <View style={styles.main}>
           <SecretaryGreeting />
@@ -314,6 +328,11 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.cream,
+  },
+  fullScreenBackground: {
+    ...StyleSheet.absoluteFillObject,
+    width: undefined,
+    height: undefined,
   },
   header: {
     minHeight: 62,
@@ -414,13 +433,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 1,
   },
-  officeBackground: {
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-    left: 0,
-    top: 0,
-  },
   chair: {
     position: 'absolute',
     zIndex: 1,
@@ -430,17 +442,26 @@ const styles = StyleSheet.create({
     zIndex: 2,
     alignItems: 'center',
   },
-  desk: {
+  deskCrop: {
+    position: 'absolute',
+    zIndex: 4,
+    overflow: 'hidden',
+  },
+  deskImage: {
+    width: '100%',
+    height: '100%',
+  },
+  monitor: {
     position: 'absolute',
     zIndex: 3,
   },
   boardWrap: {
     position: 'absolute',
     zIndex: 8,
-    width: '56%',
-    height: '58%',
-    left: '22%',
-    top: '5%',
+    width: '38%',
+    height: '48%',
+    left: '31%',
+    top: '7%',
     alignItems: 'center',
   },
   boardImage: {
@@ -449,10 +470,10 @@ const styles = StyleSheet.create({
   },
   boardSurfaceAnchor: {
     position: 'absolute',
-    width: '76%',
-    height: '40%',
-    top: '15%',
-    left: '12%',
+    width: '78%',
+    height: '32%',
+    top: '8%',
+    left: '11%',
   },
   boardTouchArea: {
     flex: 1,
