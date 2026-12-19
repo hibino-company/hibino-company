@@ -26,13 +26,14 @@ const COLORS = {
 
 // 参照画像に合わせて、奥に4席・手前に2席を配置する。
 // 参照レイアウトに合わせて、奥に4席・手前に2席を配置する。
+// 机と椅子は奥・手前ともに横3席ずつ、合計6席で配置する。
 const DESKS = [
-  { id: 'back-1', kind: 'desk1', left: '5%', top: '61%', width: '27%', scale: 0.9, chairLeft: '13%', chairTop: '62%', staffLeft: '14%', staffTop: '60%', staff: 0 },
-  { id: 'back-2', kind: 'desk2', left: '27%', top: '61%', width: '27%', scale: 0.9, chairLeft: '35%', chairTop: '62%', staffLeft: '36%', staffTop: '60%', staff: 1 },
-  { id: 'back-3', kind: 'desk1', left: '49%', top: '61%', width: '27%', scale: 0.9, chairLeft: '57%', chairTop: '62%', staffLeft: '58%', staffTop: '60%', staff: null },
-  { id: 'back-4', kind: 'desk2', left: '71%', top: '61%', width: '27%', scale: 0.9, chairLeft: '79%', chairTop: '62%', staffLeft: '80%', staffTop: '60%', staff: null },
-  { id: 'front-1', kind: 'desk2', left: '15%', top: '77%', width: '34%', scale: 1.05, chairLeft: '26%', chairTop: '80%', staffLeft: '27%', staffTop: '78%', staff: 2 },
-  { id: 'front-2', kind: 'desk1', left: '53%', top: '77%', width: '34%', scale: 1.05, chairLeft: '64%', chairTop: '80%', staffLeft: '65%', staffTop: '78%', staff: 3 },
+  { id: 'back-1', kind: 'desk1', left: '0%', top: '61%', width: '34%', scale: 0.94, chairLeft: '10%', chairTop: '62%', staffLeft: '11%', staffTop: '60%', staff: 0 },
+  { id: 'back-2', kind: 'desk2', left: '33%', top: '61%', width: '34%', scale: 0.94, chairLeft: '43%', chairTop: '62%', staffLeft: '44%', staffTop: '60%', staff: 1 },
+  { id: 'back-3', kind: 'desk1', left: '66%', top: '61%', width: '34%', scale: 0.94, chairLeft: '76%', chairTop: '62%', staffLeft: '77%', staffTop: '60%', staff: null },
+  { id: 'front-1', kind: 'desk2', left: '0%', top: '77%', width: '34%', scale: 1.05, chairLeft: '10%', chairTop: '80%', staffLeft: '11%', staffTop: '78%', staff: 2 },
+  { id: 'front-2', kind: 'desk1', left: '33%', top: '77%', width: '34%', scale: 1.05, chairLeft: '43%', chairTop: '80%', staffLeft: '44%', staffTop: '78%', staff: 3 },
+  { id: 'front-3', kind: 'desk2', left: '66%', top: '77%', width: '34%', scale: 1.05, chairLeft: '76%', chairTop: '80%', staffLeft: '77%', staffTop: '78%', staff: null },
 ] as const;
 
 const STAFF = [
@@ -463,9 +464,9 @@ const styles = StyleSheet.create({
   // モニター全体を少し小さくし、画面内の文字領域を独立して配置する。
   monitor: {
     position: 'absolute',
-    left: '23%',
+    left: '19%',
     top: '1%',
-    width: '54%',
+    width: '62%',
     aspectRatio: 2.65,
     zIndex: 3,
   },
