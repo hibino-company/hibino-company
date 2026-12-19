@@ -221,35 +221,41 @@ function OfficeForeground() {
       <View style={styles.monitor}>
         <View pointerEvents="none" style={styles.monitorFrame} />
         <View style={styles.monitorScreen}>
-          <Text style={styles.monitorPanelTitle}>社長への連絡</Text>
-          <View style={styles.monitorMessages}>
-            <View style={styles.monitorMessageRow}>
-              <Text style={styles.monitorSecretaryName}>秘書</Text>
-              <Text style={styles.monitorMessage}>おはようございます。本日の予定を確認いたしましょう。</Text>
+          {/* 上段：秘書のアイコンと挨拶を、吹き出し形式で表示する。 */}
+          <View style={styles.monitorGreetingRow}>
+            <View style={styles.monitorSecretaryAvatar}>
+              <Text style={styles.monitorAvatarFace}>••</Text>
+              <View style={styles.monitorAvatarMouth} />
             </View>
-            <View style={styles.monitorMessageRow}>
-              <Text style={styles.monitorAdvisorName}>社長補佐</Text>
-              <Text style={styles.monitorSubMessage}>今日も無理のないペースで進めよう。</Text>
+            <View style={styles.monitorGreetingBubble}>
+              <Text style={styles.monitorSecretaryName}>秘書</Text>
+              <Text style={styles.monitorMessage}>おはようございます、社長！</Text>
+              <Text style={styles.monitorSubMessage}>本日もよろしくお願いいたします。</Text>
             </View>
           </View>
-          <View style={styles.monitorActions}>
+
+          {/* 下段：お知らせを既存のアプリカラーで4つの丸いアイコンにまとめる。 */}
+          <View style={styles.monitorNoticeRow}>
+            <Text style={styles.monitorNoticeTitle}>お知らせ</Text>
+            <View style={[styles.monitorNoticeIcon, styles.monitorNoticeLavender]}>
+              <Text style={styles.monitorNoticeFace}>••</Text>
+            </View>
+            <View style={[styles.monitorNoticeIcon, styles.monitorNoticePeach]}>
+              <Text style={styles.monitorNoticeFace}>••</Text>
+            </View>
+            <View style={[styles.monitorNoticeIcon, styles.monitorNoticeHoney]}>
+              <Text style={styles.monitorNoticeFace}>••</Text>
+            </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="お知らせ"
-              style={styles.monitorAction}
-              onPress={() => Alert.alert('お知らせ', '新しいお知らせはありません。')}
+              accessibilityLabel="未読のお知らせ2件"
+              style={[styles.monitorNoticeIcon, styles.monitorNoticePaper]}
+              onPress={() => Alert.alert('お知らせ', '未読のお知らせが2件あります。')}
             >
-              <Text style={styles.monitorActionIcon}>♢</Text>
-              <Text style={styles.monitorActionLabel}>お知らせ</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="設定"
-              style={styles.monitorAction}
-              onPress={() => Alert.alert('設定', '設定画面はこれから作成します。')}
-            >
-              <Text style={styles.monitorActionIcon}>⚙</Text>
-              <Text style={styles.monitorActionLabel}>設定</Text>
+              <Text style={styles.monitorNoticeFace}>••</Text>
+              <View style={styles.monitorNoticeBadge}>
+                <Text style={styles.monitorNoticeBadgeText}>2</Text>
+              </View>
             </Pressable>
           </View>
         </View>
@@ -518,156 +524,127 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     justifyContent: 'center',
   },
-  monitorPanelTitle: {
-    color: '#263746',
-    fontSize: 12,
-    lineHeight: 15,
-    fontWeight: '800',
-    marginBottom: 4,
-  },
-  monitorMessages: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: 5,
-    paddingRight: 52,
-  },
-  monitorMessageRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  monitorSecretaryName: {
-    color: '#78618F',
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '800',
-  },
-  monitorAdvisorName: {
-    color: '#A66B36',
-    fontSize: 10,
-    lineHeight: 13,
-    fontWeight: '800',
-  },
-  monitorMessage: {
-    color: '#263746',
-    flex: 1,
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '600',
-  },
-  monitorSubMessage: {
-    color: '#263746',
-    flex: 1,
-    fontSize: 11,
-    lineHeight: 14,
-  },
-  monitorActions: {
-    position: 'absolute',
-    right: 2,
-    top: 1,
+  // モニター内は、上に秘書の吹き出し・下にお知らせを置く2段構成。
+  monitorGreetingRow: {
+    flex: 1.15,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    minHeight: 0,
   },
-  monitorAction: {
+  monitorSecretaryAvatar: {
+    width: '22%',
+    aspectRatio: 1,
+    maxHeight: '90%',
+    borderRadius: 999,
+    backgroundColor: COLORS.lavender,
+    borderWidth: 2,
+    borderColor: COLORS.paper,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 25,
   },
-  monitorActionIcon: {
-    color: '#3E5368',
-    fontSize: 14,
+  monitorAvatarFace: {
+    color: COLORS.ink,
+    fontSize: 13,
     fontWeight: '800',
-    lineHeight: 15,
+    letterSpacing: 4,
+    marginLeft: 4,
   },
-  monitorActionLabel: {
-    color: '#3E5368',
-    fontSize: 8,
-    lineHeight: 10,
-  },
-  boardWrap: {
-    position: 'absolute',
-    zIndex: 8,
-    width: '95.5%',
-    height: '50%',
-    left: '2.6%',
-    top: '21%',
-    alignItems: 'center',
-  },
-
-  boardSurfaceAnchor: {
-    position: 'absolute',
-    width: '88%',
-    height: '62%',
-    top: '8%',
-    left: '6%',
-  },
-  boardTouchArea: {
-    flex: 1,
-  },
-  boardSurface: {
-    flex: 1,
-    backgroundColor: '#FFFEFC',
-    borderColor: '#6F7779',
-    borderWidth: 1.5,
-    borderRadius: 3,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    backfaceVisibility: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  boardTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: COLORS.ink,
-    marginBottom: 4,
-  },
-  boardSchedule: {
-    fontSize: 12,
-    color: COLORS.ink,
-    lineHeight: 18,
-  },
-  boardDivider: {
-    height: 1,
-    backgroundColor: '#D9D4C8',
-    marginVertical: 4,
-  },
-  boardTaskRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 15,
-    gap: 6,
-  },
-  boardTask: {
-    color: COLORS.ink,
-    fontSize: 12,
-    flex: 1,
-  },
-  taskDate: {
-    fontSize: 9,
-    color: '#76623B',
-  },
-  taskDot: {
-    width: 4,
-    height: 4,
+  monitorAvatarMouth: {
+    width: 13,
+    height: 5,
     borderRadius: 2,
-    backgroundColor: COLORS.peach,
+    marginTop: 2,
+    backgroundColor: '#8E70C8',
   },
-  taskCheck: {
-    width: 7,
-    height: 7,
+  monitorGreetingBubble: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: COLORS.paper,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    justifyContent: 'center',
   },
-  boardHint: {
+  monitorSecretaryName: {
+    color: '#78618F',
+    fontSize: 9,
+    lineHeight: 11,
+    fontWeight: '800',
+  },
+  monitorMessage: {
+    color: COLORS.ink,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '800',
+  },
+  monitorSubMessage: {
+    color: COLORS.ink,
+    fontSize: 9,
+    lineHeight: 12,
+  },
+  monitorNoticeRow: {
+    flex: 0.8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 5,
+    paddingTop: 3,
+  },
+  monitorNoticeTitle: {
+    color: COLORS.ink,
+    fontSize: 11,
+    fontWeight: '800',
+    marginRight: 2,
+  },
+  monitorNoticeIcon: {
+    width: '13%',
+    aspectRatio: 1,
+    maxHeight: '95%',
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(34,34,34,0.12)',
+  },
+  monitorNoticeLavender: {
+    backgroundColor: COLORS.lavender,
+  },
+  monitorNoticePeach: {
+    backgroundColor: COLORS.peach,
+  },
+  monitorNoticeHoney: {
+    backgroundColor: COLORS.honey,
+  },
+  monitorNoticePaper: {
+    backgroundColor: COLORS.paper,
+  },
+  monitorNoticeFace: {
+    color: COLORS.ink,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 2,
+    marginLeft: 2,
+  },
+  monitorNoticeBadge: {
+    position: 'absolute',
+    right: -3,
+    top: -4,
+    width: 15,
+    height: 15,
+    borderRadius: 8,
+    backgroundColor: COLORS.peach,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.paper,
+  },
+  monitorNoticeBadgeText: {
+    color: COLORS.ink,
     fontSize: 8,
-    color: '#8A8172',
-    textAlign: 'right',
-    marginTop: 'auto',
+    fontWeight: '800',
   },
   seatCounter: {
     position: 'absolute',
