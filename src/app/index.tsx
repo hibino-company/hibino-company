@@ -365,6 +365,14 @@ function OfficeForeground() {
                 <Text style={styles.monitorNoticeBadgeText}>2</Text>
               </View>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="設定"
+              style={styles.monitorSettingsButton}
+              onPress={() => Alert.alert('設定', '設定画面は準備中です。')}
+            >
+              <Text style={styles.monitorSettingsGlyph}>⚙</Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -728,6 +736,22 @@ const styles = StyleSheet.create({
   },
   monitorNoticePaper: {
     backgroundColor: COLORS.paper,
+  },
+  monitorSettingsButton: {
+    width: '11%',
+    aspectRatio: 1,
+    maxHeight: '95%',
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.honey,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+  },
+  monitorSettingsGlyph: {
+    color: COLORS.ink,
+    fontSize: 17,
+    fontWeight: '800',
   },
   monitorNoticeFace: {
     color: COLORS.ink,
