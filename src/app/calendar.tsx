@@ -1,12 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   Pressable,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { createSchedule, getSchedulesByDate } from '@/lib/database/schedules';
+import type { Schedule } from '@/types/schedule';
 
 const COLORS = {
   cream: '#FFF9E9',
@@ -19,11 +28,17 @@ const COLORS = {
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 
+function getLocalDateString(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function getMonthDays(date: Date) {
   const year = date.getFullYear();
   const month = date.getMonth();
   const firstDay = new Date(year, month, 1);
-  // 月曜日始まりにするため、日曜日(0)を6に変換する。
   const startOffset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const daysInPreviousMonth = new Date(year, month, 0).getDate();
@@ -63,7 +78,42 @@ export default function CalendarScreen() {
     () => new Date(today.getFullYear(), today.getMonth(), 1),
   );
   const [selectedDate, setSelectedDate] = useState(today);
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
+  const [isFormVisible, setIsFormVisible] = useState(false);
+  const [title, setTitle] = useState('');
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
+  const [location, setLocation] = useState('');
+  const [memo, setMemo] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
   const calendarDays = useMemo(() => getMonthDays(displayMonth), [displayMonth]);
+  const selectedDateKey = getLocalDateString(selectedDate);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadSchedules() {
+      setIsLoadingSchedules(true);
+      try {
+        const items = await getSchedulesByDate(selectedDateKey);
+        if (isActive) setSchedules(items);
+      } catch (error) {
+        console.error('予定の読み込みに失敗しました。', error);
+        if (isActive) {
+          Alert.alert('読み込みエラー', '予定を読み込めませんでした。アプリを再起動して、もう一度お試しください。');
+        }
+      } finally {
+        if (isActive) setIsLoadingSchedules(false);
+      }
+    }
+
+    loadSchedules();
+    return () => {
+      isActive = false;
+    };
+  }, [selectedDateKey]);
 
   const moveMonth = (amount: number) => {
     setDisplayMonth(current => new Date(
@@ -73,6 +123,42 @@ export default function CalendarScreen() {
     ));
   };
 
+  const resetForm = () => {
+    setTitle('');
+    setStartTime('');
+    setEndTime('');
+    setLocation('');
+    setMemo('');
+  };
+
+  const saveSchedule = async () => {
+    if (!title.trim()) {
+      Alert.alert('入力してください', '予定のタイトルを入力してください。');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await createSchedule({
+        title,
+        date: selectedDateKey,
+        startTime: startTime.trim() || null,
+        endTime: endTime.trim() || null,
+        location,
+        memo,
+      });
+      const items = await getSchedulesByDate(selectedDateKey);
+      setSchedules(items);
+      setIsFormVisible(false);
+      resetForm();
+    } catch (error) {
+      console.error('予定の保存に失敗しました。', error);
+      Alert.alert('保存エラー', '予定を保存できませんでした。もう一度お試しください。');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const monthLabel = `${displayMonth.getFullYear()}年 ${displayMonth.getMonth() + 1}月`;
   const selectedDateLabel = new Intl.DateTimeFormat('ja-JP', {
     year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
@@ -80,7 +166,7 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.topRow}>
           <Pressable
             accessibilityRole="button"
@@ -135,7 +221,7 @@ export default function CalendarScreen() {
                 const isSelected = sameDate(item.date, selectedDate);
                 return (
                   <Pressable
-                    key={item.date.toISOString()}
+                    key={getLocalDateString(item.date)}
                     accessibilityRole="button"
                     accessibilityLabel={`${item.date.getMonth() + 1}月${item.date.getDate()}日を選択`}
                     onPress={() => {
@@ -168,12 +254,137 @@ export default function CalendarScreen() {
           <Text style={styles.legendText}>今日</Text>
         </View>
 
-        <View style={styles.emptyPanel}>
-          <Text style={styles.selectedDateTitle}>{selectedDateLabel}</Text>
-          <Text style={styles.emptyTitle}>この日の予定</Text>
-          <Text style={styles.emptyDescription}>予定はまだありません。これから登録できるようにしていきます。</Text>
+        <View style={styles.schedulePanel}>
+          <View style={styles.scheduleHeader}>
+            <View style={styles.scheduleHeading}>
+              <Text style={styles.selectedDateTitle}>{selectedDateLabel}</Text>
+              <Text style={styles.emptyTitle}>この日の予定</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setIsFormVisible(true)}
+              style={styles.addButton}
+            >
+              <Text style={styles.addButtonText}>＋ 予定を追加</Text>
+            </Pressable>
+          </View>
+
+          {isLoadingSchedules ? (
+            <ActivityIndicator color="#9A7AB8" style={styles.loading} />
+          ) : schedules.length === 0 ? (
+            <Text style={styles.emptyDescription}>予定はまだありません。「予定を追加」から登録できます。</Text>
+          ) : (
+            <View style={styles.scheduleList}>
+              {schedules.map(schedule => (
+                <View key={schedule.id} style={styles.scheduleItem}>
+                  <View style={[styles.scheduleColor, { backgroundColor: schedule.color }]} />
+                  <View style={styles.scheduleDetails}>
+                    <Text style={styles.scheduleTitle}>{schedule.title}</Text>
+                    {(schedule.startTime || schedule.endTime) ? (
+                      <Text style={styles.scheduleMeta}>
+                        {[schedule.startTime, schedule.endTime].filter(Boolean).join('〜')}
+                      </Text>
+                    ) : null}
+                    {schedule.location ? <Text style={styles.scheduleMeta}>場所：{schedule.location}</Text> : null}
+                    {schedule.memo ? <Text style={styles.scheduleMemo}>{schedule.memo}</Text> : null}
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
-      </View>
+      </ScrollView>
+
+      <Modal
+        visible={isFormVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setIsFormVisible(false)}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.modalCard}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>予定を追加</Text>
+                <Pressable onPress={() => setIsFormVisible(false)} accessibilityRole="button">
+                  <Text style={styles.closeButton}>閉じる</Text>
+                </Pressable>
+              </View>
+              <Text style={styles.formDate}>日付：{selectedDateLabel}</Text>
+
+              <Text style={styles.inputLabel}>タイトル *</Text>
+              <TextInput
+                value={title}
+                onChangeText={setTitle}
+                placeholder="例：病院に行く"
+                placeholderTextColor="#B5AC9D"
+                style={styles.textInput}
+                maxLength={80}
+              />
+
+              <Text style={styles.inputLabel}>開始時刻</Text>
+              <TextInput
+                value={startTime}
+                onChangeText={setStartTime}
+                placeholder="例：09:00"
+                placeholderTextColor="#B5AC9D"
+                style={styles.textInput}
+                keyboardType="numbers-and-punctuation"
+                maxLength={5}
+              />
+
+              <Text style={styles.inputLabel}>終了時刻</Text>
+              <TextInput
+                value={endTime}
+                onChangeText={setEndTime}
+                placeholder="例：10:00"
+                placeholderTextColor="#B5AC9D"
+                style={styles.textInput}
+                keyboardType="numbers-and-punctuation"
+                maxLength={5}
+              />
+
+              <Text style={styles.inputLabel}>場所</Text>
+              <TextInput
+                value={location}
+                onChangeText={setLocation}
+                placeholder="場所（任意）"
+                placeholderTextColor="#B5AC9D"
+                style={styles.textInput}
+                maxLength={100}
+              />
+
+              <Text style={styles.inputLabel}>メモ</Text>
+              <TextInput
+                value={memo}
+                onChangeText={setMemo}
+                placeholder="補足を書いておけます"
+                placeholderTextColor="#B5AC9D"
+                style={[styles.textInput, styles.memoInput]}
+                multiline
+                textAlignVertical="top"
+                maxLength={500}
+              />
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={saveSchedule}
+                disabled={isSaving}
+                style={[styles.saveButton, isSaving && styles.disabledButton]}
+              >
+                {isSaving ? (
+                  <ActivityIndicator color={COLORS.ink} />
+                ) : (
+                  <Text style={styles.saveButtonText}>この予定を保存する</Text>
+                )}
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -184,9 +395,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.cream,
   },
   container: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: 18,
     paddingTop: 10,
+    paddingBottom: 28,
   },
   topRow: {
     flexDirection: 'row',
@@ -340,29 +552,160 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
     fontSize: 12,
   },
-  emptyPanel: {
-    backgroundColor: 'rgba(255,254,248,0.72)',
+  schedulePanel: {
+    backgroundColor: 'rgba(255,254,248,0.82)',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: COLORS.line,
     padding: 17,
     marginTop: 18,
   },
+  scheduleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 12,
+  },
+  scheduleHeading: {
+    flex: 1,
+  },
   selectedDateTitle: {
     color: COLORS.muted,
     fontSize: 12,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   emptyTitle: {
     color: COLORS.ink,
     fontSize: 15,
     fontWeight: '800',
   },
+  addButton: {
+    backgroundColor: COLORS.honey,
+    borderRadius: 20,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  addButtonText: {
+    color: COLORS.ink,
+    fontSize: 12,
+    fontWeight: '800',
+  },
   emptyDescription: {
     color: COLORS.muted,
     fontSize: 12,
     lineHeight: 19,
-    marginTop: 5,
+  },
+  loading: {
+    paddingVertical: 16,
+  },
+  scheduleList: {
+    gap: 10,
+  },
+  scheduleItem: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.paper,
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+  },
+  scheduleColor: {
+    width: 5,
+    borderRadius: 3,
+    marginRight: 10,
+  },
+  scheduleDetails: {
+    flex: 1,
+    gap: 3,
+  },
+  scheduleTitle: {
+    color: COLORS.ink,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  scheduleMeta: {
+    color: COLORS.muted,
+    fontSize: 12,
+  },
+  scheduleMemo: {
+    color: COLORS.ink,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 3,
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(34,34,34,0.38)',
+  },
+  modalCard: {
+    maxHeight: '92%',
+    backgroundColor: COLORS.cream,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 28,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  modalTitle: {
+    color: COLORS.ink,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  closeButton: {
+    color: COLORS.muted,
+    fontSize: 13,
+    fontWeight: '700',
+    padding: 6,
+  },
+  formDate: {
+    color: COLORS.muted,
+    fontSize: 12,
+    marginBottom: 16,
+  },
+  inputLabel: {
+    color: COLORS.ink,
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 6,
+    marginTop: 10,
+  },
+  textInput: {
+    backgroundColor: COLORS.paper,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 10,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: COLORS.ink,
+    fontSize: 14,
+  },
+  memoInput: {
+    minHeight: 84,
+  },
+  saveButton: {
+    backgroundColor: COLORS.honey,
+    borderRadius: 12,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 22,
+  },
+  saveButtonText: {
+    color: COLORS.ink,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  disabledButton: {
+    opacity: 0.6,
   },
 });
