@@ -94,16 +94,21 @@ function StickyTask({ task, index, onRemove, showDate }: {
     isRemoving.current = true;
     Animated.sequence([
       Animated.parallel([
-        Animated.timing(scaleX, { toValue: 0.72, duration: 100, useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.62, duration: 100, useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 1, duration: 100, useNativeDriver: true }),
+        Animated.timing(scaleX, { toValue: 1.18, duration: 90, useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.42, duration: 90, useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 1, duration: 90, useNativeDriver: true }),
       ]),
       Animated.parallel([
-        Animated.timing(scaleX, { toValue: 0.12, duration: 260, useNativeDriver: true }),
-        Animated.timing(scaleY, { toValue: 0.12, duration: 260, useNativeDriver: true }),
-        Animated.timing(rotation, { toValue: 4, duration: 260, useNativeDriver: true }),
-        Animated.timing(drag, { toValue: { x: 34, y: 82 }, duration: 260, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0, duration: 260, useNativeDriver: true }),
+        Animated.timing(scaleX, { toValue: 0.58, duration: 110, useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.72, duration: 110, useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 2, duration: 110, useNativeDriver: true }),
+      ]),
+      Animated.parallel([
+        Animated.timing(scaleX, { toValue: 0.08, duration: 320, useNativeDriver: true }),
+        Animated.timing(scaleY, { toValue: 0.08, duration: 320, useNativeDriver: true }),
+        Animated.timing(rotation, { toValue: 4, duration: 320, useNativeDriver: true }),
+        Animated.timing(drag, { toValue: { x: 30, y: 95 }, duration: 320, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
       ]),
     ]).start(({ finished }) => {
       if (finished) onRemove();
@@ -133,9 +138,21 @@ function StickyTask({ task, index, onRemove, showDate }: {
   }), [crumpleIntoTrash, drag]);
 
   const rotate = rotation.interpolate({
-    inputRange: [0, 1, 4],
-    outputRange: ['0deg', '12deg', '70deg'],
+    inputRange: [0, 1, 2, 4],
+    outputRange: ['0deg', '-12deg', '18deg', '75deg'],
   });
+  const noteStyle = [
+    styles.boardStickyNote1,
+    styles.boardStickyNote2,
+    styles.boardStickyNote3,
+    styles.boardStickyNote4,
+  ][index % 4];
+  const pinStyle = [
+    styles.boardStickyPin1,
+    styles.boardStickyPin2,
+    styles.boardStickyPin3,
+    styles.boardStickyPin4,
+  ][index % 4];
 
   return (
     <Animated.View
@@ -159,9 +176,9 @@ function StickyTask({ task, index, onRemove, showDate }: {
           event.stopPropagation();
           crumpleIntoTrash();
         }}
-        style={[styles.boardStickyNote, styles['boardStickyNote' + ((index % 4) + 1)]]}
+        style={[styles.boardStickyNote, noteStyle]}
       >
-        <View style={[styles.boardStickyPin, styles['boardStickyPin' + ((index % 4) + 1)]]} />
+        <View style={[styles.boardStickyPin, pinStyle]} />
         <Text style={styles.boardTask}>{task}</Text>
         {showDate ? <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index % 3]}</Text> : null}
         <View style={styles.boardStickyFold} />
