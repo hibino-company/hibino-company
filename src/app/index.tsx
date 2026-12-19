@@ -311,13 +311,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
-  // 背景をオフィス領域よりひと回り小さくし、中央に配置する。
+  // 背景はオフィス領域いっぱいに近い大きさで表示する。
   fullScreenBackground: {
     position: 'absolute',
-    width: '85%',
-    height: '85%',
-    top: '7.5%',
-    left: '7.5%',
+    width: '95%',
+    height: '95%',
+    top: '2.5%',
+    left: '2.5%',
     zIndex: 0,
   },
   header: {
