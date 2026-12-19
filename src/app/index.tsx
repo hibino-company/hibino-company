@@ -107,7 +107,7 @@ function StickyTask({ task, index, onRemove, showDate }: {
         Animated.timing(scaleX, { toValue: 0.08, duration: 320, useNativeDriver: true }),
         Animated.timing(scaleY, { toValue: 0.08, duration: 320, useNativeDriver: true }),
         Animated.timing(rotation, { toValue: 4, duration: 320, useNativeDriver: true }),
-        Animated.timing(drag, { toValue: { x: 30, y: 265 }, duration: 320, useNativeDriver: true }),
+        Animated.timing(drag, { toValue: { x: 30, y: 300 }, duration: 320, useNativeDriver: true }),
         Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
       ]),
     ]).start(({ finished }) => {
@@ -886,8 +886,8 @@ const styles = StyleSheet.create({
   },
   boardTrash: {
     position: 'absolute',
-    right: -24,
-    bottom: -105,
+    right: 5,
+    bottom: -165,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
