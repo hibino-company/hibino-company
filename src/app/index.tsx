@@ -443,6 +443,7 @@ const styles = StyleSheet.create({
     left: '10%',
     width: '80%',
     aspectRatio: 2.65,
+    transform: [{ translateY: -16 }],
     zIndex: 5,
   },
   monitorFrame: {
@@ -511,19 +512,19 @@ const styles = StyleSheet.create({
   boardWrap: {
     position: 'absolute',
     zIndex: 8,
-    width: '66%',
-    height: '36%',
-    left: '17%',
-    top: '25%',
+    width: '78%',
+    height: '43%',
+    left: '11%',
+    top: '21%',
     alignItems: 'center',
   },
 
   boardSurfaceAnchor: {
     position: 'absolute',
-    width: '82%',
-    height: '54%',
-    top: '10%',
-    left: '9%',
+    width: '88%',
+    height: '62%',
+    top: '8%',
+    left: '6%',
   },
   boardTouchArea: {
     flex: 1,
