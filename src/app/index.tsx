@@ -196,19 +196,19 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.floor}>
-              <View style={styles.desk deskLeft}>
+              <View style={[styles.desk, styles.deskLeft]}>
                 <View style={styles.deskTop}><View style={styles.paper} /><View style={styles.mug} /></View>
                 <View style={styles.deskLeg} />
                 <View style={styles.chair}><View style={styles.chairBack} /></View>
                 <Character color={C.blue} />
               </View>
-              <View style={styles.desk deskCenter}>
+              <View style={styles.desk}>
                 <View style={styles.deskTop}><View style={styles.laptop}><View style={styles.laptopScreen} /></View><View style={styles.plantMini} /></View>
                 <View style={styles.deskLeg} />
                 <View style={styles.chair}><View style={styles.chairBack} /></View>
                 <Character color={C.peach} />
               </View>
-              <View style={styles.desk deskRight}>
+              <View style={[styles.desk, styles.deskRight]}>
                 <View style={styles.deskTop}><View style={styles.paper} /><View style={styles.bookMini} /></View>
                 <View style={styles.deskLeg} />
                 <View style={styles.chair}><View style={styles.chairBack} /></View>
