@@ -531,9 +531,9 @@ const styles = StyleSheet.create({
   boardWrap: {
     position: 'absolute',
     zIndex: 8,
-    width: '95%',
-    height: '43%',
-    left: '3%',
+    width: '95.5%',
+    height: '50%',
+    left: '2.6%',
     top: '21%',
     alignItems: 'center',
   },
