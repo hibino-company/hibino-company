@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  Modal,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -10,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { createTask, getAllTasks, setTaskCompleted } from '@/lib/database/tasks';
 import type { Task, TaskCategory } from '@/types/task';
 
@@ -24,6 +26,8 @@ export default function RecordsScreen() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<TaskCategory>('housework');
   const [dueDate, setDueDate] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerDate, setPickerDate] = useState(new Date());
   const [memo, setMemo] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -38,6 +42,23 @@ export default function RecordsScreen() {
   useEffect(() => {
     loadTasks();
   }, [loadTasks]);
+
+  const formatDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const openDatePicker = () => {
+    if (dueDate) {
+      const [year, month, day] = dueDate.split('-').map(Number);
+      setPickerDate(new Date(year, month - 1, day));
+    } else {
+      setPickerDate(new Date());
+    }
+    setShowDatePicker(true);
+  };
 
   const handleAddTask = async () => {
     if (!title.trim()) {
@@ -80,7 +101,42 @@ export default function RecordsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea}>\n      <Modal
+        visible={showDatePicker}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowDatePicker(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.dateModal}>
+            <Text style={styles.dateModalTitle}>期限を選択</Text>
+            <DateTimePicker
+              value={pickerDate}
+              mode="date"
+              display="spinner"
+              onChange={(_, selectedDate) => {
+                if (selectedDate) setPickerDate(selectedDate);
+              }}
+              style={styles.datePicker}
+            />
+            <View style={styles.dateModalActions}>
+              <Pressable onPress={() => setShowDatePicker(false)} style={styles.cancelDateButton}>
+                <Text style={styles.cancelDateText}>キャンセル</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setDueDate(formatDate(pickerDate));
+                  setShowDatePicker(false);
+                }}
+                style={styles.confirmDateButton}
+              >
+                <Text style={styles.confirmDateText}>この日にする</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.eyebrow}>HIBINO COMPANY</Text>
         <Text style={styles.heading}>記録</Text>
@@ -115,15 +171,19 @@ export default function RecordsScreen() {
           </View>
 
           <Text style={styles.label}>期限（なくてもOK）</Text>
-          <TextInput
-            value={dueDate}
-            onChangeText={setDueDate}
-            placeholder="YYYY-MM-DD　例：2026-12-25"
-            placeholderTextColor="#A49B89"
-            style={styles.input}
-            keyboardType="default"
-            maxLength={10}
-          />
+          <View style={styles.dateRow}>
+            <Pressable onPress={openDatePicker} style={styles.dateButton}>
+              <Text style={styles.dateButtonText}>
+                {dueDate ? dueDate.replace(/-/g, ' / ') : '日付を選択する'}
+              </Text>
+              <Text style={styles.calendarMark}>▦</Text>
+            </Pressable>
+            {dueDate !== '' && (
+              <Pressable onPress={() => setDueDate('')} style={styles.clearDateButton}>
+                <Text style={styles.clearDateText}>クリア</Text>
+              </Pressable>
+            )}
+          </View>
 
           <Text style={styles.label}>メモ（任意）</Text>
           <TextInput
@@ -198,6 +258,21 @@ const styles = StyleSheet.create({
   label: { color: '#625B4E', fontSize: 13, fontWeight: '700', marginTop: 16, marginBottom: 8 },
   input: { backgroundColor: '#FFFCF5', borderColor: '#E9DFC9', borderWidth: 1, borderRadius: 11, paddingHorizontal: 13, paddingVertical: 12, color: '#29251D', fontSize: 15 },
   memoInput: { minHeight: 76, textAlignVertical: 'top' },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dateButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFCF5', borderColor: '#E9DFC9', borderWidth: 1, borderRadius: 11, paddingHorizontal: 13, paddingVertical: 14 },
+  dateButtonText: { color: '#29251D', fontSize: 15 },
+  calendarMark: { color: '#8A7440', fontSize: 19 },
+  clearDateButton: { paddingHorizontal: 10, paddingVertical: 12 },
+  clearDateText: { color: '#8A7440', fontSize: 13, fontWeight: '700' },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
+  dateModal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 30 },
+  dateModalTitle: { color: '#29251D', fontSize: 17, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
+  datePicker: { height: 190, alignSelf: 'stretch' },
+  dateModalActions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 12, marginTop: 12 },
+  cancelDateButton: { paddingHorizontal: 14, paddingVertical: 12 },
+  cancelDateText: { color: '#75633B', fontSize: 14, fontWeight: '700' },
+  confirmDateButton: { backgroundColor: '#FFDA55', borderRadius: 11, paddingHorizontal: 18, paddingVertical: 12 },
+  confirmDateText: { color: '#29251D', fontSize: 14, fontWeight: '800' },
   categoryRow: { flexDirection: 'row', gap: 10 },
   categoryButton: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 22, borderWidth: 2, borderColor: 'transparent' },
   selectedCategory: { borderColor: '#51452C' },
