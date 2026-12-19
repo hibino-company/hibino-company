@@ -1,0 +1,35 @@
+import * as SQLite from 'expo-sqlite';
+
+let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+export function getDatabase() {
+  if (!databasePromise) {
+    databasePromise = SQLite.openDatabaseAsync('hibino-company.db').then(async (database) => {
+      await database.execAsync(`
+        PRAGMA journal_mode = WAL;
+
+        CREATE TABLE IF NOT EXISTS schedules (
+          id TEXT PRIMARY KEY NOT NULL,
+          title TEXT NOT NULL,
+          date TEXT NOT NULL,
+          start_time TEXT,
+          end_time TEXT,
+          location TEXT,
+          memo TEXT,
+          color TEXT NOT NULL DEFAULT '#FFDA55',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS index_schedules_date
+        ON schedules (date);
+      `);
+      return database;
+    }).catch((error) => {
+      databasePromise = null;
+      throw error;
+    });
+  }
+
+  return databasePromise;
+}
