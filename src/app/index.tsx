@@ -25,13 +25,14 @@ const COLORS = {
 };
 
 // 6席の配置データ。家具はこの配列を使って複製し、奥の列だけ少し小さくする。
+// 参照レイアウトに合わせて、奥に4席・手前に2席を配置する。
 const DESKS = [
-  { id: 'back-1', kind: 'desk1', left: '0%', top: '40%', width: '36%', scale: 0.98, staff: 0 },
-  { id: 'back-2', kind: 'desk2', left: '32%', top: '40%', width: '36%', scale: 0.98, staff: 1 },
-  { id: 'back-3', kind: 'desk1', left: '64%', top: '40%', width: '36%', scale: 0.98, staff: null },
-  { id: 'front-1', kind: 'desk2', left: '0%', top: '59%', width: '38%', scale: 1.1, staff: 2 },
-  { id: 'front-2', kind: 'desk1', left: '31.5%', top: '59%', width: '38%', scale: 1.1, staff: 3 },
-  { id: 'front-3', kind: 'desk2', left: '63%', top: '59%', width: '38%', scale: 1.1, staff: null },
+  { id: 'back-1', kind: 'desk1', left: '5%', top: '61%', width: '27%', scale: 0.9, chairLeft: '13%', chairTop: '62%', staffLeft: '14%', staffTop: '60%', staff: 0 },
+  { id: 'back-2', kind: 'desk2', left: '27%', top: '61%', width: '27%', scale: 0.9, chairLeft: '35%', chairTop: '62%', staffLeft: '36%', staffTop: '60%', staff: 1 },
+  { id: 'back-3', kind: 'desk1', left: '49%', top: '61%', width: '27%', scale: 0.9, chairLeft: '57%', chairTop: '62%', staffLeft: '58%', staffTop: '60%', staff: null },
+  { id: 'back-4', kind: 'desk2', left: '71%', top: '61%', width: '27%', scale: 0.9, chairLeft: '79%', chairTop: '62%', staffLeft: '80%', staffTop: '60%', staff: null },
+  { id: 'front-1', kind: 'desk2', left: '15%', top: '77%', width: '34%', scale: 1.05, chairLeft: '26%', chairTop: '80%', staffLeft: '27%', staffTop: '78%', staff: 2 },
+  { id: 'front-2', kind: 'desk1', left: '53%', top: '77%', width: '34%', scale: 1.05, chairLeft: '64%', chairTop: '80%', staffLeft: '65%', staffTop: '78%', staff: 3 },
 ] as const;
 
 const STAFF = [
@@ -191,7 +192,7 @@ function Whiteboard() {
   );
 }
 
-// オフィスの重なり順は「背景 → 椅子 → 社員 → 机 → モニター → ホワイトボード」。
+// オフィスの重なり順は「背景 → モニター → ホワイトボード → 椅子 → 社員 → 机」。
 function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
@@ -207,8 +208,8 @@ function OfficeScene({ width }: { width: number }) {
               style={[
                 styles.chair,
                 {
-                  left: `${parseFloat(desk.left) + 10}%`,
-                  top: desk.top === '40%' ? '46%' : '67%',
+                  left: desk.chairLeft,
+                  top: desk.chairTop,
                   width: chairWidth,
                   height: chairWidth * 1.6,
                 },
@@ -219,8 +220,8 @@ function OfficeScene({ width }: { width: number }) {
                 style={[
                   styles.staffSeat,
                   {
-                    left: `${parseFloat(desk.left) + 11}%`,
-                    top: desk.top === '38%' ? '44%' : '65%',
+                    left: desk.staffLeft,
+                    top: desk.staffTop,
                     transform: [{ scale: desk.scale }],
                   },
                 ]}
@@ -247,7 +248,7 @@ function OfficeScene({ width }: { width: number }) {
                   left: desk.left,
                   top: desk.top,
                   width: desk.width,
-                  aspectRatio: 1.52,
+                  aspectRatio: 1.48,
                   transform: [{ scale: desk.scale }],
                 },
               ]}
@@ -437,16 +438,16 @@ const styles = StyleSheet.create({
   // 椅子を机の奥側に置き、机の画像で椅子の下部を隠す。
   chair: {
     position: 'absolute',
-    zIndex: 1,
+    zIndex: 5,
   },
   staffSeat: {
     position: 'absolute',
-    zIndex: 2,
+    zIndex: 6,
     alignItems: 'center',
   },
   deskCrop: {
     position: 'absolute',
-    zIndex: 4,
+    zIndex: 7,
     overflow: 'hidden',
   },
   deskImage: {
@@ -456,19 +457,19 @@ const styles = StyleSheet.create({
   // モニターは中央の手前側デスクに1台だけ置き、机より前面に表示する。
   monitor: {
     position: 'absolute',
-    left: '42%',
-    top: '55%',
-    width: '16%',
-    aspectRatio: 0.92,
-    zIndex: 6,
+    left: '11%',
+    top: '0%',
+    width: '78%',
+    aspectRatio: 2.65,
+    zIndex: 3,
   },
   boardWrap: {
     position: 'absolute',
-    zIndex: 8,
-    width: '49%',
-    height: '56%',
-    left: '25.5%',
-    top: '6%',
+    zIndex: 4,
+    width: '66%',
+    height: '39%',
+    left: '17%',
+    top: '25%',
     alignItems: 'center',
   },
   boardImage: {
@@ -477,10 +478,10 @@ const styles = StyleSheet.create({
   },
   boardSurfaceAnchor: {
     position: 'absolute',
-    width: '78%',
-    height: '34%',
-    top: '8%',
-    left: '11%',
+    width: '82%',
+    height: '48%',
+    top: '10%',
+    left: '9%',
   },
   boardTouchArea: {
     flex: 1,
