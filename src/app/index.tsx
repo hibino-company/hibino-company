@@ -13,7 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import StaffCharacter from '@/components/StaffCharacter';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import type { Task } from '@/types/task';
+import { getTasksByDate, getAnytimeTasks, setTaskCompleted } from '@/lib/database/tasks';
 
 const COLORS = {
   honey: '#F5C842',
@@ -78,11 +80,10 @@ function SecretaryGreeting() {
   );
 }
 
-function StickyTask({ task, index, onRemove, showDate, trashRef }: {
-  task: string;
+function StickyTask({ task, index, onRemove, trashRef }: {
+  task: Task;
   index: number;
   onRemove: () => void;
-  showDate: boolean;
   trashRef: React.RefObject<React.ElementRef<typeof View> | null>;
 }) {
   const noteRef = useRef<React.ElementRef<typeof Animated.View>>(null);
@@ -204,8 +205,8 @@ function StickyTask({ task, index, onRemove, showDate, trashRef }: {
         style={[styles.boardStickyNote, noteStyle]}
       >
         <View style={[styles.boardStickyPin, pinStyle]} />
-        <Text style={styles.boardTask}>{task}</Text>
-        {showDate ? <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index % 3]}</Text> : null}
+        <Text style={styles.boardTask}>{task.title}</Text>
+        <Text style={styles.taskDate}>{task.category === 'housework' ? '家事' : 'その他'}</Text>
         <View style={styles.boardStickyFold} />
       </Pressable>
     </Animated.View>
@@ -215,11 +216,30 @@ function StickyTask({ task, index, onRemove, showDate, trashRef }: {
 // ホワイトボードの表示内容と表裏切り替えを管理する。支柱・脚は固定してボード面だけ回転させる。
 function Whiteboard() {
   const [showBack, setShowBack] = useState(false);
-  const [todayTasks, setTodayTasks] = useState(['資料作成', '進捗確認', '請求書送付', 'サイト修正']);
-  const [anytimeTasks, setAnytimeTasks] = useState(['書類の整理', '備品の確認', 'アイデアをまとめる']);
+  const [todayTasks, setTodayTasks] = useState<Task[]>([]);
+  const [anytimeTasks, setAnytimeTasks] = useState<Task[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const trashRef = useRef<React.ElementRef<typeof View>>(null);
   const rotation = useRef(new Animated.Value(0)).current;
+
+  const loadBoardTasks = useCallback(async () => {
+    try {
+      const today = new Date();
+      const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const [todayItems, anytimeItems] = await Promise.all([
+        getTasksByDate(todayString),
+        getAnytimeTasks(),
+      ]);
+      setTodayTasks(todayItems);
+      setAnytimeTasks(anytimeItems);
+    } catch (error) {
+      Alert.alert('読み込みエラー', 'ホワイトボードのタスクを読み込めませんでした。');
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    loadBoardTasks();
+  }, [loadBoardTasks]));
   const flip = useCallback(() => {
     if (isAnimating) return;
     setIsAnimating(true);
@@ -236,9 +256,14 @@ function Whiteboard() {
   }), [flip]);
   const rotateX = rotation.interpolate({ inputRange: [-90, 0, 90], outputRange: ['-90deg', '0deg', '90deg'] });
   const tasks = showBack ? anytimeTasks : todayTasks;
-  const removeTask = (task: string) => {
-    if (showBack) setAnytimeTasks(current => current.filter(item => item !== task));
-    else setTodayTasks(current => current.filter(item => item !== task));
+  const removeTask = async (task: Task) => {
+    try {
+      // ゴミ箱に入れたタスクは削除せず、完了履歴として保存する。
+      await setTaskCompleted(task.id, true);
+      await loadBoardTasks();
+    } catch (error) {
+      Alert.alert('更新エラー', 'タスクを完了にできませんでした。');
+    }
   };
   return (
     <View style={styles.boardWrap} pointerEvents="box-none">
@@ -258,21 +283,22 @@ function Whiteboard() {
             <View style={styles.boardDivider} />
             <View style={styles.boardTaskHeading}>
               <View style={styles.boardCheckIcon}><Text style={styles.boardCheckGlyph}>✓</Text></View>
-              <Text style={styles.boardTitle}>今日のタスク</Text>
+              <Text style={styles.boardTitle}>{showBack ? 'いつでもタスク' : '今日のタスク'}</Text>
             </View>
             <View style={styles.boardStickyNotesRow}>
-              {tasks.map((task, index) => (
+              {tasks.length === 0 ? (
+                <Text style={styles.boardEmpty}>タスクはまだありません</Text>
+              ) : tasks.map((task, index) => (
                 <StickyTask
-                  key={task}
+                  key={task.id}
                   task={task}
                   index={index}
-                  showDate={showBack}
                   trashRef={trashRef}
-                  onRemove={() => removeTask(task)}
+                  onRemove={() => { void removeTask(task); }}
                 />
               ))}
             </View>
-            <Text style={styles.boardHint}>付箋をタップするとゴミ箱へ移動</Text>
+            <Text style={styles.boardHint}>付箋をゴミ箱に入れると完了</Text>
           </Animated.View>
         </Pressable>
       </View>
@@ -911,6 +937,7 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingTop: 3,
   },
+  boardEmpty: { color: '#9A846C', fontSize: 11, textAlign: 'center', alignSelf: 'center' },
   boardStickyNote: {
     flex: 1,
     minWidth: 0,
