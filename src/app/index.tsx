@@ -118,12 +118,13 @@ function Whiteboard() {
     outputRange: ['-90deg', '0deg', '90deg'],
   });
 
+  const tasks = showBack
+    ? ['書類の整理', '備品の確認', 'アイデアをまとめる']
+    : ['資料作成', '進捗確認', '請求書送付', 'サイト修正'];
+
   return (
     <View style={styles.boardWrap} pointerEvents="box-none">
-      <View
-        style={styles.boardSurfaceAnchor}
-        {...panResponder.panHandlers}
-      >
+      <View style={styles.boardSurfaceAnchor} {...panResponder.panHandlers}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="ホワイトボード。タップまたは上下にスワイプして裏返す"
@@ -137,48 +138,69 @@ function Whiteboard() {
               { transform: [{ perspective: 700 }, { rotateX }] },
             ]}
           >
-            {showBack ? (
-              <>
-                <Text style={styles.boardTitle}>いつでもタスク</Text>
-                <View style={styles.boardDivider} />
-                {['書類の整理', '備品の確認', 'アイデアをまとめる'].map((task, index) => (
-                  <View
-                    style={[styles.boardStickyNote, styles[`boardStickyNote${index + 1}`]]}
-                    key={task}
-                  >
-                    <View style={styles.taskDot} />
-                    <Text style={styles.boardTask}>{task}</Text>
-                    <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index]}</Text>
-                  </View>
-                ))}
-                <Text style={styles.boardHint}>タップして表に戻る</Text>
-              </>
-            ) : (
-              <>
-                <Text style={styles.boardTitle}>今日の予定</Text>
-                <Text style={styles.boardSchedule}>10:00　チームミーティング</Text>
-                <Text style={styles.boardSchedule}>14:00　企画の確認</Text>
-                <View style={styles.boardDivider} />
-                <Text style={styles.boardTitle}>今日のタスク</Text>
-                {['メールを確認する', '資料を仕上げる', '明日の準備'].map((task, index) => (
-                  <View
-                    style={[styles.boardStickyNote, styles[`boardStickyNote${index + 1}`]]}
-                    key={task}
-                  >
-                    <View style={styles.taskCheck} />
-                    <Text style={styles.boardTask}>{task}</Text>
-                  </View>
-                ))}
-                <Text style={styles.boardHint}>タップして裏返す</Text>
-              </>
+            <View style={styles.boardHeadingRow}>
+              {showBack ? (
+                <View style={styles.boardCalendarIcon}>
+                  <Text style={styles.boardCalendarGlyph}>＋</Text>
+                </View>
+              ) : (
+                <View style={styles.boardCalendarIcon}>
+                  <Text style={styles.boardCalendarGlyph}>▦</Text>
+                </View>
+              )}
+              <Text style={styles.boardTitle}>
+                {showBack ? 'いつでもタスク' : '今日のスケジュール'}
+              </Text>
+            </View>
+
+            {!showBack && (
+              <View style={styles.boardScheduleList}>
+                <View style={styles.boardScheduleRow}>
+                  <Text style={styles.boardScheduleTime}>10:00</Text>
+                  <Text style={styles.boardSchedule}>企画会議</Text>
+                </View>
+                <View style={styles.boardScheduleRow}>
+                  <Text style={styles.boardScheduleTime}>14:00</Text>
+                  <Text style={styles.boardSchedule}>打ち合わせ</Text>
+                </View>
+              </View>
             )}
+
+            <View style={styles.boardDivider} />
+            <View style={styles.boardTaskHeading}>
+              <View style={styles.boardCheckIcon}>
+                <Text style={styles.boardCheckGlyph}>✓</Text>
+              </View>
+              <Text style={styles.boardTitle}>今日のタスク</Text>
+            </View>
+
+            <View style={styles.boardStickyNotesRow}>
+              {tasks.map((task, index) => (
+                <View
+                  key={task}
+                  style={[
+                    styles.boardStickyNote,
+                    styles[`boardStickyNote${(index % 4) + 1}`],
+                  ]}
+                >
+                  <View style={[styles.boardStickyPin, styles[`boardStickyPin${(index % 4) + 1}`]]} />
+                  <Text style={styles.boardTask}>{task}</Text>
+                  {showBack && index < 3 ? (
+                    <Text style={styles.taskDate}>{['12/12', '12/15', '12/18'][index]}</Text>
+                  ) : null}
+                  <View style={styles.boardStickyFold} />
+                </View>
+              ))}
+            </View>
+            <Text style={styles.boardHint}>
+              {showBack ? 'タップして表に戻る' : 'タップして裏返す'}
+            </Text>
           </Animated.View>
         </Pressable>
       </View>
     </View>
   );
 }
-
 // 奥・手前の社員を別レイヤーとして描画する。
 function OfficeStaffLayer({ width, row }: { width: number; row: 'back' | 'front' }) {
   return (
@@ -652,13 +674,13 @@ const styles = StyleSheet.create({
     fontSize: 8,
     fontWeight: '800',
   },
-  // ホワイトボードの表示領域。モニターの下、家具より手前に固定する。
+  // 参考画像に合わせ、予定・タスクを大きく見せるホワイトボード。
   boardWrap: {
     position: 'absolute',
-    left: '8.2%',
-    top: '25%',
-    width: '84%',
-    height: '32%',
+    left: '4%',
+    top: '22%',
+    width: '92%',
+    height: '38%',
     zIndex: 8,
     elevation: 8,
     alignItems: 'center',
@@ -672,99 +694,189 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
   },
-  // 予定とタスクが読みやすい、木枠付きホワイトボード風の面。
   boardSurface: {
     flex: 1,
     width: '100%',
-    backgroundColor: COLORS.paper,
-    borderColor: '#A77B4D',
-    borderWidth: 5,
-    borderRadius: 7,
+    backgroundColor: '#FFF9EF',
+    borderColor: '#D8B27A',
+    borderWidth: 3,
+    borderRadius: 8,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    justifyContent: 'center',
-    shadowColor: '#000',
+    paddingTop: 9,
+    paddingBottom: 5,
+    justifyContent: 'flex-start',
+    shadowColor: '#76532F',
     shadowOpacity: 0.16,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 3 },
     elevation: 3,
   },
-  boardTitle: {
-    color: COLORS.ink,
-    fontSize: 17,
-    lineHeight: 21,
-    fontWeight: '800',
-    marginBottom: 3,
-  },
-  boardDivider: {
-    height: 1,
-    backgroundColor: '#C9C2B5',
-    marginVertical: 5,
-  },
-  boardSchedule: {
-    color: COLORS.ink,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  boardStickyNote: {
+  boardHeadingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 30,
-    gap: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    gap: 10,
     marginBottom: 5,
-    borderRadius: 2,
-    borderWidth: 1,
-    borderColor: 'rgba(90,70,35,0.12)',
-    shadowColor: '#6B5735',
-    shadowOpacity: 0.16,
+  },
+  boardCalendarIcon: {
+    width: 30,
+    height: 30,
+    borderWidth: 2,
+    borderColor: '#8A6748',
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boardCalendarGlyph: {
+    color: '#8A6748',
+    fontSize: 20,
+    lineHeight: 23,
+    fontWeight: '800',
+  },
+  boardTitle: {
+    color: '#79583D',
+    fontSize: 20,
+    lineHeight: 25,
+    fontWeight: '800',
+  },
+  boardScheduleList: {
+    paddingLeft: 38,
+    paddingBottom: 5,
+  },
+  boardScheduleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 15,
+    minHeight: 27,
+  },
+  boardScheduleTime: {
+    color: '#8A6748',
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '500',
+    minWidth: 76,
+  },
+  boardSchedule: {
+    color: '#79583D',
+    fontSize: 18,
+    lineHeight: 23,
+    fontWeight: '700',
+  },
+  boardDivider: {
+    height: 2,
+    backgroundColor: '#EED9B9',
+    marginVertical: 5,
+  },
+  boardTaskHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 5,
+  },
+  boardCheckIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#A98255',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boardCheckGlyph: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    lineHeight: 25,
+    fontWeight: '800',
+  },
+  boardStickyNotesRow: {
+    flex: 1,
+    minHeight: 0,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    justifyContent: 'space-between',
+    gap: 7,
+    paddingTop: 3,
+  },
+  boardStickyNote: {
+    flex: 1,
+    minWidth: 0,
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 17,
+    paddingHorizontal: 3,
+    paddingBottom: 8,
+    borderWidth: 1.5,
+    borderColor: 'rgba(105,76,45,0.38)',
+    borderBottomRightRadius: 13,
+    borderRadius: 3,
+    shadowColor: '#795B37',
+    shadowOpacity: 0.2,
     shadowRadius: 2,
     shadowOffset: { width: 1, height: 2 },
     elevation: 2,
   },
   boardStickyNote1: {
-    backgroundColor: '#FFE99A',
+    backgroundColor: '#F5E3A7',
     transform: [{ rotate: '-1deg' }],
   },
   boardStickyNote2: {
-    backgroundColor: '#F8D8C8',
-    transform: [{ rotate: '0.7deg' }],
+    backgroundColor: '#F4E58D',
+    transform: [{ rotate: '0.6deg' }],
   },
   boardStickyNote3: {
-    backgroundColor: '#DCD2F2',
+    backgroundColor: '#EBC9B7',
     transform: [{ rotate: '-0.5deg' }],
   },
-  taskCheck: {
-    width: 10,
-    height: 10,
-    borderWidth: 1.5,
-    borderColor: COLORS.ink,
-    borderRadius: 2,
+  boardStickyNote4: {
+    backgroundColor: '#DCE4B7',
+    transform: [{ rotate: '0.8deg' }],
   },
-  taskDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: COLORS.peach,
+  boardStickyPin: {
+    position: 'absolute',
+    top: 3,
+    width: 13,
+    height: 13,
+    borderRadius: 7,
+    borderWidth: 1,
+    borderColor: 'rgba(90,65,40,0.4)',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 1,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  boardStickyPin1: { backgroundColor: '#D99A70' },
+  boardStickyPin2: { backgroundColor: '#E8CB70' },
+  boardStickyPin3: { backgroundColor: '#9CB3C5' },
+  boardStickyPin4: { backgroundColor: '#A8BD83' },
+  boardStickyFold: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 13,
+    height: 13,
+    backgroundColor: 'rgba(255,255,255,0.48)',
+    borderTopLeftRadius: 9,
+    borderLeftWidth: 1,
+    borderTopWidth: 1,
+    borderColor: 'rgba(105,76,45,0.25)',
   },
   boardTask: {
-    flex: 1,
-    color: COLORS.ink,
+    color: '#574532',
     fontSize: 13,
     lineHeight: 17,
-    fontWeight: '600',
+    fontWeight: '800',
+    textAlign: 'center',
   },
   taskDate: {
     color: '#76623B',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '600',
+    marginTop: 3,
   },
   boardHint: {
-    color: '#8A847A',
-    fontSize: 10,
+    color: '#9A846C',
+    fontSize: 8,
     textAlign: 'right',
-    marginTop: 4,
+    marginTop: 2,
   },
   seatCounter: {
     position: 'absolute',
