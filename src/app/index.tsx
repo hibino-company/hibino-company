@@ -259,12 +259,18 @@ function OfficeScene({ width }: { width: number }) {
         );
       })}
 
-      {/* モニターは中央の手前側デスクに1台だけ配置する。 */}
-      <Image
-        source={require('@/assets/images/モニター.png')}
-        resizeMode="cover"
-        style={styles.monitor}
-      />
+      {/* モニターは上部中央に1台だけ配置し、秘書の案内を画面内に表示する。 */}
+      <View style={styles.monitor}>
+        <Image
+          source={require('@/assets/images/モニター.png')}
+          resizeMode="stretch"
+          style={styles.monitorImage}
+        />
+        <View style={styles.monitorScreen}>
+          <Text style={styles.monitorSecretaryName}>秘書</Text>
+          <Text style={styles.monitorMessage}>おはようございます。本日の予定を確認いたしましょう。</Text>
+        </View>
+      </View>
       <Whiteboard />
       <View style={styles.seatCounter}>
         <Text style={styles.seatCounterText}>社員 4 / 6</Text>
@@ -310,7 +316,6 @@ export default function HomeScreen() {
         />
         <Header />
         <View style={styles.main}>
-          <SecretaryGreeting />
           <OfficeScene width={width} />
         </View>
         <BottomNavigation />
@@ -455,13 +460,42 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   // モニターは中央の手前側デスクに1台だけ置き、机より前面に表示する。
+  // モニター全体を少し小さくし、画面内の文字領域を独立して配置する。
   monitor: {
     position: 'absolute',
-    left: '11%',
-    top: '0%',
-    width: '78%',
+    left: '23%',
+    top: '1%',
+    width: '54%',
     aspectRatio: 2.65,
     zIndex: 3,
+  },
+  monitorImage: {
+    width: '100%',
+    height: '100%',
+  },
+  // モニター枠の内側に合わせて秘書のメッセージを重ねる。
+  monitorScreen: {
+    position: 'absolute',
+    left: '5%',
+    right: '5%',
+    top: '15%',
+    bottom: '15%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  monitorSecretaryName: {
+    color: '#3E5368',
+    fontSize: 11,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  monitorMessage: {
+    color: '#263746',
+    fontSize: 10,
+    lineHeight: 15,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   boardWrap: {
     position: 'absolute',
