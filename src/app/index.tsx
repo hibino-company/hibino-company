@@ -202,9 +202,19 @@ function StickyTask({ task, index, onRemove, trashRef }: {
           event.stopPropagation();
           crumpleIntoTrash();
         }}
-        style={[styles.boardStickyNote, noteStyle]}
+        style={[
+          styles.boardStickyNote,
+          noteStyle,
+          { backgroundColor: task.category === 'housework' ? '#FFE7A3' : '#DCEBFF' },
+        ]}
       >
-        <View style={[styles.boardStickyPin, pinStyle]} />
+        <View
+          style={[
+            styles.boardStickyPin,
+            pinStyle,
+            { backgroundColor: task.category === 'housework' ? '#D9A928' : '#6D9BD0' },
+          ]}
+        />
         <Text style={styles.boardTask}>{task.title}</Text>
         <Text style={styles.taskDate}>{task.category === 'housework' ? '家事' : 'その他'}</Text>
         <View style={styles.boardStickyFold} />
