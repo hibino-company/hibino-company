@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { createSchedule, getSchedulesByDate } from '@/lib/database/schedules';
+import { createSchedule, deleteSchedule, getSchedulesByDate, updateSchedule } from '@/lib/database/schedules';
 import type { Schedule } from '@/types/schedule';
 
 const COLORS = {
@@ -81,6 +81,7 @@ export default function CalendarScreen() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
   const [isFormVisible, setIsFormVisible] = useState(false);
+  const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
   const [title, setTitle] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
@@ -124,11 +125,45 @@ export default function CalendarScreen() {
   };
 
   const resetForm = () => {
+    setEditingSchedule(null);
     setTitle('');
     setStartTime('');
     setEndTime('');
     setLocation('');
     setMemo('');
+  };
+
+  const openEditForm = (schedule: Schedule) => {
+    setEditingSchedule(schedule);
+    setTitle(schedule.title);
+    setStartTime(schedule.startTime ?? '');
+    setEndTime(schedule.endTime ?? '');
+    setLocation(schedule.location ?? '');
+    setMemo(schedule.memo ?? '');
+    setIsFormVisible(true);
+  };
+
+  const removeSchedule = (schedule: Schedule) => {
+    Alert.alert(
+      '予定を削除',
+      '「' + schedule.title + '」を削除しますか？',
+      [
+        { text: 'キャンセル', style: 'cancel' },
+        {
+          text: '削除する',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteSchedule(schedule.id);
+              setSchedules(await getSchedulesByDate(selectedDateKey));
+            } catch (error) {
+              console.error('予定の削除に失敗しました。', error);
+              Alert.alert('削除エラー', '予定を削除できませんでした。もう一度お試しください。');
+            }
+          },
+        },
+      ],
+    );
   };
 
   const saveSchedule = async () => {
@@ -139,14 +174,19 @@ export default function CalendarScreen() {
 
     setIsSaving(true);
     try {
-      await createSchedule({
+      const input = {
         title,
         date: selectedDateKey,
         startTime: startTime.trim() || null,
         endTime: endTime.trim() || null,
         location,
         memo,
-      });
+      };
+      if (editingSchedule) {
+        await updateSchedule(editingSchedule.id, input);
+      } else {
+        await createSchedule(input);
+      }
       const items = await getSchedulesByDate(selectedDateKey);
       setSchedules(items);
       setIsFormVisible(false);
@@ -287,6 +327,14 @@ export default function CalendarScreen() {
                     ) : null}
                     {schedule.location ? <Text style={styles.scheduleMeta}>場所：{schedule.location}</Text> : null}
                     {schedule.memo ? <Text style={styles.scheduleMemo}>{schedule.memo}</Text> : null}
+                    <View style={styles.scheduleActions}>
+                      <Pressable accessibilityRole="button" onPress={() => openEditForm(schedule)} style={styles.editButton}>
+                        <Text style={styles.editButtonText}>編集</Text>
+                      </Pressable>
+                      <Pressable accessibilityRole="button" onPress={() => removeSchedule(schedule)} style={styles.deleteButton}>
+                        <Text style={styles.deleteButtonText}>削除</Text>
+                      </Pressable>
+                    </View>
                   </View>
                 </View>
               ))}
@@ -308,7 +356,7 @@ export default function CalendarScreen() {
           <View style={styles.modalCard}>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>予定を追加</Text>
+                <Text style={styles.modalTitle}>{editingSchedule ? '予定を編集' : '予定を追加'}</Text>
                 <Pressable onPress={() => setIsFormVisible(false)} accessibilityRole="button">
                   <Text style={styles.closeButton}>閉じる</Text>
                 </Pressable>
@@ -378,7 +426,7 @@ export default function CalendarScreen() {
                 {isSaving ? (
                   <ActivityIndicator color={COLORS.ink} />
                 ) : (
-                  <Text style={styles.saveButtonText}>この予定を保存する</Text>
+                  <Text style={styles.saveButtonText}>{editingSchedule ? '変更を保存する' : 'この予定を保存する'}</Text>
                 )}
               </Pressable>
             </ScrollView>
@@ -634,6 +682,33 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     marginTop: 3,
+  },
+  scheduleActions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 9,
+  },
+  editButton: {
+    borderRadius: 8,
+    backgroundColor: '#EEE7F5',
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+  },
+  editButtonText: {
+    color: '#765A91',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  deleteButton: {
+    borderRadius: 8,
+    backgroundColor: '#F8E8E3',
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+  },
+  deleteButtonText: {
+    color: '#B45F50',
+    fontSize: 12,
+    fontWeight: '800',
   },
   modalBackdrop: {
     flex: 1,
