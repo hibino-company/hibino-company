@@ -259,7 +259,7 @@ function OfficeScene({ width }: { width: number }) {
         );
       })}
 
-      {/* モニター素材は共用の1台として表示し、6席のループ内では複製しない。 */ }
+      {/* モニターは中央の手前側デスクに1台だけ配置する。 */}
       <Image
         source={require('@/assets/images/モニター.png')}
         resizeMode="cover"
@@ -449,8 +449,13 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  // モニターは6席分に複製せず、中央の手前側デスクに1台だけ置く。
   monitor: {
     position: 'absolute',
+    left: '45%',
+    top: '66%',
+    width: '10%',
+    aspectRatio: 0.92,
     zIndex: 5,
   },
   boardWrap: {
