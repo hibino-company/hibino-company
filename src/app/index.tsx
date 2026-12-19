@@ -439,11 +439,11 @@ const styles = StyleSheet.create({
   // モニター全体を少し小さくし、画面内の文字領域を独立して配置する。
   monitor: {
     position: 'absolute',
-    left: '10%',
+    left: '9.5%',
     top: '3%',
     width: '80%',
-    aspectRatio: 2.65,
-    transform: [{ translateY: -16 }],
+    aspectRatio: 2.4,
+    transform: [{ translateY: 3 }],
     zIndex: 5,
   },
   monitorFrame: {
@@ -512,9 +512,9 @@ const styles = StyleSheet.create({
   boardWrap: {
     position: 'absolute',
     zIndex: 8,
-    width: '78%',
+    width: '95%',
     height: '43%',
-    left: '11%',
+    left: '3%',
     top: '21%',
     alignItems: 'center',
   },
