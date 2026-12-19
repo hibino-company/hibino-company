@@ -26,12 +26,12 @@ const COLORS = {
 
 // 6席の配置データ。家具はこの配列を使って複製し、奥の列だけ少し小さくする。
 const DESKS = [
-  { id: 'back-1', kind: 'desk1', left: '1%', top: '38%', width: '31%', scale: 0.88, staff: 0 },
-  { id: 'back-2', kind: 'desk2', left: '34.5%', top: '38%', width: '31%', scale: 0.88, staff: 1 },
-  { id: 'back-3', kind: 'desk1', left: '68%', top: '38%', width: '31%', scale: 0.88, staff: null },
-  { id: 'front-1', kind: 'desk2', left: '0%', top: '57%', width: '33%', scale: 1, staff: 2 },
-  { id: 'front-2', kind: 'desk1', left: '33.5%', top: '57%', width: '33%', scale: 1, staff: 3 },
-  { id: 'front-3', kind: 'desk2', left: '67%', top: '57%', width: '33%', scale: 1, staff: null },
+  { id: 'back-1', kind: 'desk1', left: '0%', top: '38%', width: '35%', scale: 0.94, staff: 0 },
+  { id: 'back-2', kind: 'desk2', left: '32%', top: '38%', width: '35%', scale: 0.94, staff: 1 },
+  { id: 'back-3', kind: 'desk1', left: '64%', top: '38%', width: '35%', scale: 0.94, staff: null },
+  { id: 'front-1', kind: 'desk2', left: '0%', top: '57%', width: '37%', scale: 1.08, staff: 2 },
+  { id: 'front-2', kind: 'desk1', left: '31.5%', top: '57%', width: '37%', scale: 1.08, staff: 3 },
+  { id: 'front-3', kind: 'desk2', left: '63%', top: '57%', width: '37%', scale: 1.08, staff: null },
 ] as const;
 
 const STAFF = [
@@ -191,7 +191,7 @@ function Whiteboard() {
   );
 }
 
-// オフィスの重なり順は「椅子・社員 → 机 → モニター → ホワイトボード」。
+// オフィスの重なり順は「背景 → 椅子 → 社員 → 机 → モニター → ホワイトボード」。
 function OfficeScene({ width }: { width: number }) {
   return (
     <View style={styles.officeFrame}>
@@ -286,6 +286,7 @@ function BottomNavigation() {
       {items.map(item => (
         <View key={item.label} style={styles.navItem}>
           <View style={[styles.navIcon, item.primary && styles.navPrimary, item.active && styles.navActive]}>
+            {item.primary ? <View pointerEvents="none" style={styles.navPrimaryHighlight} /> : null}
             <Text style={[styles.navIconText, item.primary && styles.navPrimaryText]}>{item.icon}</Text>
           </View>
           <Text style={[styles.navLabel, item.active && styles.navLabelActive]}>{item.label}</Text>
@@ -327,10 +328,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.cream,
   },
+  // 背景は画面全体を覆い、ヘッダーやオフィスの背面に固定する。
   fullScreenBackground: {
     ...StyleSheet.absoluteFillObject,
-    width: undefined,
-    height: undefined,
   },
   header: {
     minHeight: 62,
@@ -431,6 +431,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 1,
   },
+  // 椅子を机の奥側に置き、机の画像で椅子の下部を隠す。
   chair: {
     position: 'absolute',
     zIndex: 1,
@@ -449,22 +450,22 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  // モニターは6席分に複製せず、中央の手前側デスクに1台だけ置く。
+  // モニターは中央の手前側デスクに1台だけ置き、机より前面に表示する。
   monitor: {
     position: 'absolute',
-    left: '45%',
-    top: '66%',
-    width: '10%',
+    left: '42%',
+    top: '63%',
+    width: '16%',
     aspectRatio: 0.92,
-    zIndex: 5,
+    zIndex: 6,
   },
   boardWrap: {
     position: 'absolute',
     zIndex: 8,
-    width: '38%',
-    height: '48%',
-    left: '31%',
-    top: '7%',
+    width: '46%',
+    height: '54%',
+    left: '27%',
+    top: '4%',
     alignItems: 'center',
   },
   boardImage: {
@@ -474,7 +475,7 @@ const styles = StyleSheet.create({
   boardSurfaceAnchor: {
     position: 'absolute',
     width: '78%',
-    height: '32%',
+    height: '34%',
     top: '8%',
     left: '11%',
   },
@@ -487,8 +488,8 @@ const styles = StyleSheet.create({
     borderColor: '#6F7779',
     borderWidth: 1.5,
     borderRadius: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
     backfaceVisibility: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.12,
@@ -496,15 +497,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
   },
   boardTitle: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     color: COLORS.ink,
-    marginBottom: 3,
+    marginBottom: 4,
   },
   boardSchedule: {
-    fontSize: 8,
+    fontSize: 9,
     color: COLORS.ink,
-    lineHeight: 13,
+    lineHeight: 15,
   },
   boardDivider: {
     height: 1,
@@ -514,12 +515,12 @@ const styles = StyleSheet.create({
   boardTaskRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 13,
-    gap: 5,
+    minHeight: 15,
+    gap: 6,
   },
   boardTask: {
     color: COLORS.ink,
-    fontSize: 8,
+    fontSize: 9,
     flex: 1,
   },
   taskDate: {
@@ -590,13 +591,33 @@ const styles = StyleSheet.create({
     backgroundColor: '#FCE9A4',
   },
   navPrimary: {
-    width: 40,
-    height: 40,
-    marginTop: -13,
-    borderRadius: 13,
-    backgroundColor: COLORS.honey,
+    width: 48,
+    height: 48,
+    marginTop: -17,
+    borderRadius: 24,
+    backgroundColor: '#FFD84F',
     borderWidth: 1.5,
-    borderColor: COLORS.line,
+    borderTopColor: '#FFF2A8',
+    borderLeftColor: '#FFF2A8',
+    borderRightColor: '#D49B18',
+    borderBottomColor: '#B77D0C',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#8B5B00',
+    shadowOpacity: 0.28,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  // ボタン上部の淡いハイライトで、柔らかい樹脂のような質感を表現する。
+  navPrimaryHighlight: {
+    position: 'absolute',
+    top: 4,
+    left: 7,
+    right: 7,
+    height: 13,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.42)',
   },
   navIconText: {
     color: COLORS.ink,
