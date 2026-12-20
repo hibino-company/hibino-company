@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { createTask, getAllTasks, setTaskCompleted } from '@/lib/database/tasks';
+import { createTask, getAllTasks, setTaskCompleted, updateTask, deleteTask } from '@/lib/database/tasks';
 import type { Task, TaskCategory } from '@/types/task';
 
 const CATEGORY_COLORS: Record<TaskCategory, { background: string; text: string }> = {
@@ -70,6 +70,12 @@ export default function RecordsScreen() {
   const [pickerDay, setPickerDay] = useState(new Date().getDate());
   const [memo, setMemo] = useState('');
   const [saving, setSaving] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState<TaskCategory>('housework');
+  const [editDueDate, setEditDueDate] = useState('');
+  const [editMemo, setEditMemo] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const loadTasks = useCallback(async () => {
     try {
@@ -90,9 +96,9 @@ export default function RecordsScreen() {
     return `${year}-${month}-${day}`;
   };
 
-  const openDatePicker = () => {
-    const initial = dueDate
-      ? new Date(`${dueDate}T00:00:00`)
+  const openDatePicker = (dateValue = dueDate) => {
+    const initial = dateValue
+      ? new Date(`${dateValue}T00:00:00`)
       : new Date();
     setPickerYear(initial.getFullYear());
     setPickerMonth(initial.getMonth() + 1);
@@ -138,6 +144,58 @@ export default function RecordsScreen() {
     }
   };
 
+  const openEditTask = (task: Task) => {
+    setEditingTask(task);
+    setEditTitle(task.title);
+    setEditCategory(task.category);
+    setEditDueDate(task.dueDate ?? '');
+    setEditMemo(task.memo ?? '');
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingTask) return;
+    if (!editTitle.trim()) {
+      Alert.alert('入力してください', 'タスク名を入力してください。');
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      await updateTask(editingTask.id, {
+        title: editTitle,
+        category: editCategory,
+        dueDate: editDueDate || null,
+        memo: editMemo,
+      });
+      setEditingTask(null);
+      await loadTasks();
+      Alert.alert('保存しました', 'タスクを更新しました。');
+    } catch (error) {
+      Alert.alert('更新エラー', 'タスクを更新できませんでした。');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDeleteTask = () => {
+    if (!editingTask) return;
+    Alert.alert('タスクを削除', 'このタスクを削除してもよろしいですか？', [
+      { text: 'キャンセル', style: 'cancel' },
+      {
+        text: '削除する',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteTask(editingTask.id);
+            setEditingTask(null);
+            await loadTasks();
+          } catch (error) {
+            Alert.alert('削除エラー', 'タスクを削除できませんでした。');
+          }
+        },
+      },
+    ]);
+  };
+
   const handleToggleTask = async (task: Task) => {
     try {
       await setTaskCompleted(task.id, !task.isCompleted);
@@ -149,6 +207,49 @@ export default function RecordsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <Modal
+        visible={editingTask !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setEditingTask(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <ScrollView contentContainerStyle={styles.editModal} keyboardShouldPersistTaps="handled">
+            <Text style={styles.dateModalTitle}>タスクを編集</Text>
+            <Text style={styles.label}>タスク名</Text>
+            <TextInput value={editTitle} onChangeText={setEditTitle} style={styles.input} maxLength={100} />
+            <Text style={styles.label}>カテゴリ</Text>
+            <View style={styles.categoryRow}>
+              <Pressable onPress={() => setEditCategory('housework')} style={[styles.categoryButton, { backgroundColor: CATEGORY_COLORS.housework.background }, editCategory === 'housework' && styles.selectedCategory]}>
+                <Text style={[styles.categoryText, { color: CATEGORY_COLORS.housework.text }]}>家事</Text>
+              </Pressable>
+              <Pressable onPress={() => setEditCategory('other')} style={[styles.categoryButton, { backgroundColor: CATEGORY_COLORS.other.background }, editCategory === 'other' && styles.selectedCategory]}>
+                <Text style={[styles.categoryText, { color: CATEGORY_COLORS.other.text }]}>その他</Text>
+              </Pressable>
+            </View>
+            <Text style={styles.label}>期限</Text>
+            <View style={styles.dateRow}>
+              <Pressable onPress={() => openDatePicker(editDueDate)} style={styles.dateButton}>
+                <Text style={styles.dateButtonText}>{editDueDate ? editDueDate.replace(/-/g, ' / ') : '期限なし'}</Text>
+                <Text style={styles.calendarMark}>▦</Text>
+              </Pressable>
+              {!!editDueDate && <Pressable onPress={() => setEditDueDate('')} style={styles.clearDateButton}><Text style={styles.clearDateText}>クリア</Text></Pressable>}
+            </View>
+            <Text style={styles.label}>メモ</Text>
+            <TextInput value={editMemo} onChangeText={setEditMemo} style={[styles.input, styles.memoInput]} multiline />
+            <Pressable disabled={savingEdit} onPress={handleSaveEdit} style={[styles.addButton, savingEdit && styles.disabledButton]}>
+              <Text style={styles.addButtonText}>{savingEdit ? '保存中...' : '変更を保存'}</Text>
+            </Pressable>
+            <Pressable onPress={handleDeleteTask} style={styles.deleteButton}>
+              <Text style={styles.deleteButtonText}>このタスクを削除</Text>
+            </Pressable>
+            <Pressable onPress={() => setEditingTask(null)} style={styles.homeButton}>
+              <Text style={styles.homeButtonText}>キャンセル</Text>
+            </Pressable>
+          </ScrollView>
+        </View>
+      </Modal>
+
       <Modal
         visible={showDatePicker}
         transparent
@@ -177,7 +278,9 @@ export default function RecordsScreen() {
               </Pressable>
               <Pressable
                 onPress={() => {
-                  setDueDate(formatDate(new Date(pickerYear, pickerMonth - 1, safePickerDay)));
+                  const selectedDate = formatDate(new Date(pickerYear, pickerMonth - 1, safePickerDay));
+                  if (editingTask) setEditDueDate(selectedDate);
+                  else setDueDate(selectedDate);
                   setShowDatePicker(false);
                 }}
                 style={styles.confirmDateButton}
@@ -276,7 +379,7 @@ export default function RecordsScreen() {
                 >
                   <Text style={styles.checkText}>{task.isCompleted ? '✓' : ''}</Text>
                 </Pressable>
-                <View style={styles.taskContent}>
+                <Pressable style={styles.taskContent} onPress={() => openEditTask(task)}>
                   <Text style={[styles.taskTitle, task.isCompleted && styles.completedTitle]}>{task.title}</Text>
                   <View style={styles.taskMeta}>
                     <Text style={[styles.categoryPill, { backgroundColor: colors.background, color: colors.text }]}>
@@ -285,7 +388,8 @@ export default function RecordsScreen() {
                     <Text style={styles.dueText}>{task.dueDate ?? 'いつでも'}</Text>
                   </View>
                   {!!task.memo && <Text style={styles.memoText}>{task.memo}</Text>}
-                </View>
+                  <Text style={styles.editHint}>タップして編集</Text>
+                </Pressable>
               </View>
             );
           })
@@ -318,6 +422,9 @@ const styles = StyleSheet.create({
   clearDateText: { color: '#8A7440', fontSize: 13, fontWeight: '700' },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
   dateModal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 30 },
+  editModal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 30 },
+  deleteButton: { alignItems: 'center', paddingVertical: 13, marginTop: 10 },
+  deleteButtonText: { color: '#C44B43', fontSize: 14, fontWeight: '800' },
   dateModalTitle: { color: '#29251D', fontSize: 17, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
   datePreview: { color: '#29251D', fontSize: 18, fontWeight: '800', textAlign: 'center', marginVertical: 8 },
   wheelLabels: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 12 },
@@ -355,6 +462,7 @@ const styles = StyleSheet.create({
   categoryPill: { overflow: 'hidden', borderRadius: 7, paddingHorizontal: 8, paddingVertical: 4, fontSize: 11, fontWeight: '700' },
   dueText: { color: '#81796B', fontSize: 12 },
   memoText: { color: '#777064', fontSize: 12, marginTop: 7, lineHeight: 18 },
+  editHint: { color: '#A49B89', fontSize: 10, marginTop: 7 },
   homeButton: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 12, marginTop: 28 },
   homeButtonText: { color: '#75633B', fontSize: 14, fontWeight: '700' },
 });
