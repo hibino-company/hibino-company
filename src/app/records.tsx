@@ -395,6 +395,11 @@ export default function RecordsScreen() {
           })
         )}
 
+        {/* 健康記録の入力画面へ移動するボタンです。 */}
+        <Pressable accessibilityRole="button" onPress={() => router.push('/health')} style={styles.addButton}>
+          <Text style={styles.addButtonText}>体調・気分を記録する</Text>
+        </Pressable>
+
         <Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={styles.homeButton}>
           <Text style={styles.homeButtonText}>ホームに戻る</Text>
         </Pressable>
