@@ -2,8 +2,9 @@
 
 ## 作業場所
 - Repository: `hibino-company/hibino-company`
-- Branch: `feature/staff-home-integration`
-- このブランチ上で作業する。mainへ直接変更を加えない。
+- Branch: `feature/claude-home-screen`
+- このブランチ上で作業する。main・integration/staff-home-mvpへ直接変更を加えない。
+- 開発開始前にリポジトリ直下の `CLAUDE.md` を読み、そのルールに従う。
 
 ## 最初に読む資料
 1. `docs/development-rules.md`
