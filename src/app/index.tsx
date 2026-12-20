@@ -14,8 +14,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import StaffCharacter from '@/components/StaffCharacter';
 import { useFocusEffect, useRouter } from 'expo-router';
+import type { Schedule } from '@/types/schedule';
 import type { Task } from '@/types/task';
-import { getTasksByDate, getAllTasks, setTaskCompleted } from '@/lib/database/tasks';
+import { getSchedulesByDate } from '@/lib/database/schedules';
+import { getAnytimeTasks, getTasksByDate, setTaskCompleted } from '@/lib/database/tasks';
 
 const COLORS = {
   honey: '#F5C842',
@@ -227,7 +229,8 @@ function StickyTask({ task, index, onRemove, trashRef }: {
 function Whiteboard() {
   const [showBack, setShowBack] = useState(false);
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
-  const [futureAndAnytimeTasks, setFutureAndAnytimeTasks] = useState<Task[]>([]);
+  const [anytimeTasks, setAnytimeTasks] = useState<Task[]>([]);
+  const [todaySchedules, setTodaySchedules] = useState<Schedule[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const trashRef = useRef<React.ElementRef<typeof View>>(null);
   const rotation = useRef(new Animated.Value(0)).current;
@@ -236,14 +239,14 @@ function Whiteboard() {
     try {
       const today = new Date();
       const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const [todayItems, allItems] = await Promise.all([
+      const [todayItems, anytimeItems, scheduleItems] = await Promise.all([
         getTasksByDate(todayString),
-        getAllTasks(),
+        getAnytimeTasks(),
+        getSchedulesByDate(todayString),
       ]);
-      setTodayTasks(todayItems);
-      setFutureAndAnytimeTasks(
-        allItems.filter(task => !task.isCompleted && (task.dueDate === null || task.dueDate > todayString)),
-      );
+      setTodayTasks(todayItems.slice(0, 5));
+      setAnytimeTasks(anytimeItems);
+      setTodaySchedules(scheduleItems);
     } catch (error) {
       Alert.alert('読み込みエラー', 'ホワイトボードのタスクを読み込めませんでした。');
     }
@@ -267,7 +270,7 @@ function Whiteboard() {
     onPanResponderRelease: (_event, gesture) => { if (Math.abs(gesture.dy) > 24) flip(); },
   }), [flip]);
   const rotateX = rotation.interpolate({ inputRange: [-90, 0, 90], outputRange: ['-90deg', '0deg', '90deg'] });
-  const tasks = showBack ? futureAndAnytimeTasks : todayTasks;
+  const tasks = showBack ? anytimeTasks : todayTasks;
   const removeTask = async (task: Task) => {
     try {
       // ゴミ箱に入れたタスクは削除せず、完了履歴として保存する。
@@ -288,8 +291,14 @@ function Whiteboard() {
             </View>
             {!showBack && (
               <View style={styles.boardScheduleList}>
-                <View style={styles.boardScheduleRow}><Text style={styles.boardScheduleTime}>10:00</Text><Text style={styles.boardSchedule}>企画会議</Text></View>
-                <View style={styles.boardScheduleRow}><Text style={styles.boardScheduleTime}>14:00</Text><Text style={styles.boardSchedule}>打ち合わせ</Text></View>
+                {todaySchedules.length === 0 ? (
+                  <Text style={styles.boardEmpty}>今日の予定はまだありません</Text>
+                ) : todaySchedules.map(schedule => (
+                  <View key={schedule.id} style={styles.boardScheduleRow}>
+                    <Text style={styles.boardScheduleTime}>{schedule.startTime ?? '時間未設定'}</Text>
+                    <Text style={styles.boardSchedule}>{schedule.title}</Text>
+                  </View>
+                ))}
               </View>
             )}
             <View style={styles.boardDivider} />
