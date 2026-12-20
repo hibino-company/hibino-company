@@ -15,6 +15,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { createSchedule, deleteSchedule, getSchedulesByDate, updateSchedule } from '@/lib/database/schedules';
+import { getTasksByDate } from '@/lib/database/tasks';
+import type { Task } from '@/types/task';
 import type { Schedule } from '@/types/schedule';
 
 const COLORS = {
@@ -79,6 +81,7 @@ export default function CalendarScreen() {
   );
   const [selectedDate, setSelectedDate] = useState(today);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
@@ -98,12 +101,18 @@ export default function CalendarScreen() {
     async function loadSchedules() {
       setIsLoadingSchedules(true);
       try {
-        const items = await getSchedulesByDate(selectedDateKey);
-        if (isActive) setSchedules(items);
+        const [scheduleItems, taskItems] = await Promise.all([
+          getSchedulesByDate(selectedDateKey),
+          getTasksByDate(selectedDateKey),
+        ]);
+        if (isActive) {
+          setSchedules(scheduleItems);
+          setTasks(taskItems);
+        }
       } catch (error) {
         console.error('予定の読み込みに失敗しました。', error);
         if (isActive) {
-          Alert.alert('読み込みエラー', '予定を読み込めませんでした。アプリを再起動して、もう一度お試しください。');
+          Alert.alert('読み込みエラー', '予定とタスクを読み込めませんでした。アプリを再起動して、もう一度お試しください。');
         }
       } finally {
         if (isActive) setIsLoadingSchedules(false);
@@ -338,6 +347,45 @@ export default function CalendarScreen() {
                   </View>
                 </View>
               ))}
+            </View>
+          )}
+        </View>
+
+        <View style={styles.taskPanel}>
+          <View style={styles.taskPanelHeader}>
+            <View style={styles.scheduleHeading}>
+              <Text style={styles.emptyTitle}>この日のタスク</Text>
+              <Text style={styles.taskCount}>未完了 {tasks.length}件</Text>
+            </View>
+          </View>
+
+          {isLoadingSchedules ? (
+            <ActivityIndicator color="#9A7AB8" style={styles.loading} />
+          ) : tasks.length === 0 ? (
+            <Text style={styles.emptyDescription}>この日のタスクはありません。</Text>
+          ) : (
+            <View style={styles.taskList}>
+              {tasks.map(task => {
+                const isHousework = task.category === 'housework';
+                return (
+                  <View key={task.id} style={styles.calendarTaskItem}>
+                    <View style={[
+                      styles.taskCategoryMark,
+                      { backgroundColor: isHousework ? '#FFE7A3' : '#DCEBFF' },
+                    ]} />
+                    <View style={styles.calendarTaskDetails}>
+                      <Text style={styles.calendarTaskTitle}>{task.title}</Text>
+                      <Text style={[
+                        styles.taskCategoryLabel,
+                        { color: isHousework ? '#795600' : '#28558A' },
+                      ]}>
+                        {isHousework ? '家事' : 'その他'}
+                      </Text>
+                      {task.memo ? <Text style={styles.scheduleMemo}>{task.memo}</Text> : null}
+                    </View>
+                  </View>
+                );
+              })}
             </View>
           )}
         </View>
@@ -599,6 +647,55 @@ const styles = StyleSheet.create({
   legendText: {
     color: COLORS.muted,
     fontSize: 12,
+  },
+  taskPanel: {
+    backgroundColor: 'rgba(255,254,248,0.82)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    padding: 17,
+    marginTop: 12,
+  },
+  taskPanelHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  taskCount: {
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 5,
+  },
+  taskList: {
+    gap: 9,
+  },
+  calendarTaskItem: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: COLORS.paper,
+    borderRadius: 10,
+    padding: 11,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+  },
+  taskCategoryMark: {
+    width: 5,
+    borderRadius: 3,
+    marginRight: 10,
+  },
+  calendarTaskDetails: {
+    flex: 1,
+    gap: 4,
+  },
+  calendarTaskTitle: {
+    color: COLORS.ink,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  taskCategoryLabel: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   schedulePanel: {
     backgroundColor: 'rgba(255,254,248,0.82)',
