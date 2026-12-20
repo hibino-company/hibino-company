@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "hibino-company-app",
-    "slug": "hibino-company-app",
+    "name": "hibino-company",
+    "slug": "hibino-company",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "hibinocompanyapp",
+    "scheme": "hibino-company",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
