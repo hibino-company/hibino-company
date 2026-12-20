@@ -17,7 +17,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import type { Schedule } from '@/types/schedule';
 import type { Task } from '@/types/task';
 import { getSchedulesByDate } from '@/lib/database/schedules';
-import { getAnytimeTasks, getTasksByDate, setTaskCompleted } from '@/lib/database/tasks';
+import { getAllTasks, getTasksByDate, setTaskCompleted } from '@/lib/database/tasks';
 
 const COLORS = {
   honey: '#F5C842',
@@ -239,13 +239,15 @@ function Whiteboard() {
     try {
       const today = new Date();
       const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const [todayItems, anytimeItems, scheduleItems] = await Promise.all([
+      const [todayItems, allItems, scheduleItems] = await Promise.all([
         getTasksByDate(todayString),
-        getAnytimeTasks(),
+        getAllTasks(),
         getSchedulesByDate(todayString),
       ]);
       setTodayTasks(todayItems.slice(0, 5));
-      setAnytimeTasks(anytimeItems);
+      setAnytimeTasks(
+        allItems.filter(task => !task.isCompleted && (task.dueDate === null || task.dueDate > todayString)),
+      );
       setTodaySchedules(scheduleItems);
     } catch (error) {
       Alert.alert('読み込みエラー', 'ホワイトボードのタスクを読み込めませんでした。');
