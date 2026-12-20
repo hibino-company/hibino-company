@@ -15,8 +15,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { createSchedule, deleteSchedule, getSchedulesByDate, updateSchedule } from '@/lib/database/schedules';
-import { getTasksByDate } from '@/lib/database/tasks';
-import type { Task } from '@/types/task';
+import { createTask, getTasksByDate } from '@/lib/database/tasks';
+import type { Task, TaskCategory } from '@/types/task';
 import type { Schedule } from '@/types/schedule';
 
 const COLORS = {
@@ -82,6 +82,11 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [isTaskFormVisible, setIsTaskFormVisible] = useState(false);
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskCategory, setTaskCategory] = useState<TaskCategory>('housework');
+  const [taskMemo, setTaskMemo] = useState('');
+  const [isSavingTask, setIsSavingTask] = useState(false);
   const [isLoadingSchedules, setIsLoadingSchedules] = useState(true);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
@@ -205,6 +210,34 @@ export default function CalendarScreen() {
       Alert.alert('保存エラー', '予定を保存できませんでした。もう一度お試しください。');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const saveTask = async () => {
+    if (!taskTitle.trim()) {
+      Alert.alert('入力してください', 'タスク名を入力してください。');
+      return;
+    }
+
+    setIsSavingTask(true);
+    try {
+      await createTask({
+        title: taskTitle,
+        category: taskCategory,
+        dueDate: selectedDateKey,
+        memo: taskMemo,
+      });
+      setTasks(await getTasksByDate(selectedDateKey));
+      setTaskTitle('');
+      setTaskCategory('housework');
+      setTaskMemo('');
+      setIsTaskFormVisible(false);
+      Alert.alert('保存しました', 'この日のタスクを追加しました。');
+    } catch (error) {
+      console.error('タスクの保存に失敗しました。', error);
+      Alert.alert('保存エラー', 'タスクを追加できませんでした。もう一度お試しください。');
+    } finally {
+      setIsSavingTask(false);
     }
   };
 
@@ -357,6 +390,9 @@ export default function CalendarScreen() {
               <Text style={styles.emptyTitle}>この日のタスク</Text>
               <Text style={styles.taskCount}>未完了 {tasks.length}件</Text>
             </View>
+            <Pressable accessibilityRole="button" onPress={() => setIsTaskFormVisible(true)} style={styles.addButton}>
+              <Text style={styles.addButtonText}>＋ タスクを追加</Text>
+            </Pressable>
           </View>
 
           {isLoadingSchedules ? (
@@ -476,6 +512,46 @@ export default function CalendarScreen() {
                 ) : (
                   <Text style={styles.saveButtonText}>{editingSchedule ? '変更を保存する' : 'この予定を保存する'}</Text>
                 )}
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal
+        visible={isTaskFormVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setIsTaskFormVisible(false)}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.modalCard}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>タスクを追加</Text>
+                <Pressable onPress={() => setIsTaskFormVisible(false)} accessibilityRole="button">
+                  <Text style={styles.closeButton}>閉じる</Text>
+                </Pressable>
+              </View>
+              <Text style={styles.formDate}>期限：{selectedDateLabel}</Text>
+              <Text style={styles.inputLabel}>タスク名 *</Text>
+              <TextInput value={taskTitle} onChangeText={setTaskTitle} placeholder="例：部屋を掃除する" placeholderTextColor="#B5AC9D" style={styles.textInput} maxLength={100} />
+              <Text style={styles.inputLabel}>カテゴリ</Text>
+              <View style={styles.taskCategoryRow}>
+                <Pressable onPress={() => setTaskCategory('housework')} style={[styles.taskCategoryButton, { backgroundColor: '#FFE7A3' }, taskCategory === 'housework' && styles.taskCategorySelected]}>
+                  <Text style={[styles.taskCategoryText, { color: '#795600' }]}>家事</Text>
+                </Pressable>
+                <Pressable onPress={() => setTaskCategory('other')} style={[styles.taskCategoryButton, { backgroundColor: '#DCEBFF' }, taskCategory === 'other' && styles.taskCategorySelected]}>
+                  <Text style={[styles.taskCategoryText, { color: '#28558A' }]}>その他</Text>
+                </Pressable>
+              </View>
+              <Text style={styles.inputLabel}>メモ（任意）</Text>
+              <TextInput value={taskMemo} onChangeText={setTaskMemo} placeholder="補足を書いておけます" placeholderTextColor="#B5AC9D" style={[styles.textInput, styles.memoInput]} multiline textAlignVertical="top" maxLength={500} />
+              <Pressable accessibilityRole="button" onPress={saveTask} disabled={isSavingTask} style={[styles.saveButton, isSavingTask && styles.disabledButton]}>
+                {isSavingTask ? <ActivityIndicator color={COLORS.ink} /> : <Text style={styles.saveButtonText}>この日にタスクを追加する</Text>}
               </Pressable>
             </ScrollView>
           </View>
@@ -647,6 +723,24 @@ const styles = StyleSheet.create({
   legendText: {
     color: COLORS.muted,
     fontSize: 12,
+  },
+  taskCategoryRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  taskCategoryButton: {
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  taskCategorySelected: {
+    borderColor: '#51452C',
+  },
+  taskCategoryText: {
+    fontSize: 14,
+    fontWeight: '800',
   },
   taskPanel: {
     backgroundColor: 'rgba(255,254,248,0.82)',
