@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -18,6 +18,7 @@ import { createSchedule, deleteSchedule, getSchedulesByDate, updateSchedule } fr
 import { createTask, getTasksByDate, updateTask } from '@/lib/database/tasks';
 import type { Task, TaskCategory } from '@/types/task';
 import type { Schedule } from '@/types/schedule';
+import { useLocalDateKey } from '@/hooks/use-local-date';
 
 const COLORS = {
   cream: '#FFF9E9',
@@ -75,11 +76,30 @@ function sameDate(a: Date, b: Date) {
 
 export default function CalendarScreen() {
   const router = useRouter();
-  const today = useMemo(() => new Date(), []);
+  const todayKey = useLocalDateKey();
+  const today = useMemo(() => new Date(`${todayKey}T00:00:00`), [todayKey]);
+  const previousTodayKey = useRef(todayKey);
   const [displayMonth, setDisplayMonth] = useState(
     () => new Date(today.getFullYear(), today.getMonth(), 1),
   );
   const [selectedDate, setSelectedDate] = useState(today);
+
+  // 日付が変わったとき、選択日が旧「今日」のままなら新しい今日へ進める。
+  useEffect(() => {
+    const previousKey = previousTodayKey.current;
+    if (previousKey === todayKey) return;
+    previousTodayKey.current = todayKey;
+
+    setSelectedDate((current) => (
+      getLocalDateString(current) === previousKey ? new Date(`${todayKey}T00:00:00`) : current
+    ));
+    const [previousYear, previousMonth] = previousKey.split('-').map(Number);
+    setDisplayMonth((current) => (
+      current.getFullYear() === previousYear && current.getMonth() + 1 === previousMonth
+        ? new Date(today.getFullYear(), today.getMonth(), 1)
+        : current
+    ));
+  }, [today, todayKey]);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isTaskFormVisible, setIsTaskFormVisible] = useState(false);

@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import StaffCharacter from '@/components/StaffCharacter';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useLocalDateKey } from '@/hooks/use-local-date';
 import type { Schedule } from '@/types/schedule';
 import type { Task } from '@/types/task';
 import { getSchedulesByDate } from '@/lib/database/schedules';
@@ -226,7 +227,7 @@ function StickyTask({ task, index, onRemove, trashRef }: {
 }
 
 // ホワイトボードの表示内容と表裏切り替えを管理する。支柱・脚は固定してボード面だけ回転させる。
-function Whiteboard() {
+function Whiteboard({ dateKey }: { dateKey: string }) {
   const [showBack, setShowBack] = useState(false);
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
   const [anytimeTasks, setAnytimeTasks] = useState<Task[]>([]);
@@ -237,8 +238,7 @@ function Whiteboard() {
 
   const loadBoardTasks = useCallback(async () => {
     try {
-      const today = new Date();
-      const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const todayString = dateKey;
       const [todayItems, allItems, scheduleItems] = await Promise.all([
         getTasksByDate(todayString),
         getAllTasks(),
@@ -252,7 +252,7 @@ function Whiteboard() {
     } catch (error) {
       Alert.alert('読み込みエラー', 'ホワイトボードのタスクを読み込めませんでした。');
     }
-  }, []);
+  }, [dateKey]);
 
   useFocusEffect(useCallback(() => {
     loadBoardTasks();
@@ -372,7 +372,8 @@ function OfficeStaffLayer({ width, row }: { width: number; row: 'back' | 'front'
 }
 
 // モニターとホワイトボードは、すべての家具画像より手前に配置する。
-function OfficeForeground() {
+function OfficeForeground({ dateKey }: { dateKey: string }) {
+  const router = useRouter();
   return (
     <View style={styles.officeFrame}>
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
@@ -420,13 +421,13 @@ function OfficeForeground() {
             accessibilityRole="button"
             accessibilityLabel="設定"
             style={styles.monitorSettingsButton}
-            onPress={() => Alert.alert('設定', '設定画面は準備中です。')}
+            onPress={() => router.push('/settings')}
           >
             <Text style={styles.monitorSettingsGlyph}>⚙</Text>
           </Pressable>
         </View>
       </View>
-      <Whiteboard />
+      <Whiteboard dateKey={dateKey} />
       <View style={styles.seatCounter}>
         <Text style={styles.seatCounterText}>社員 4 / 6</Text>
       </View>
@@ -466,6 +467,7 @@ function BottomNavigation() {
 
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
+  const dateKey = useLocalDateKey();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -508,7 +510,7 @@ export default function HomeScreen() {
           pointerEvents="none"
         />
         <View pointerEvents="box-none" style={styles.officeForeground}>
-          <OfficeForeground />
+          <OfficeForeground dateKey={dateKey} />
         </View>
         <BottomNavigation />
       </View>

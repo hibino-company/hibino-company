@@ -15,6 +15,7 @@ import {
   getHealthRecordsByDate,
 } from '@/lib/database/healthRecords';
 import type { HealthLevel, HealthRecord } from '@/types/health-record';
+import { useLocalDateKey } from '@/hooks/use-local-date';
 
 // 5段階の評価に使う顔文字です。左から低い評価、右に行くほど高い評価です。
 const LEVELS: { value: HealthLevel; face: string }[] = [
@@ -24,15 +25,6 @@ const LEVELS: { value: HealthLevel; face: string }[] = [
   { value: 4, face: '🙂' },
   { value: 5, face: '😄' },
 ];
-
-// 今日の日付をSQLiteで使う YYYY-MM-DD 形式にします。
-function getTodayString() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
 // 保存日時を画面で読みやすい時刻に変換します。
 function formatTime(value: string) {
@@ -44,7 +36,7 @@ function formatTime(value: string) {
 
 export default function HealthScreen() {
   const router = useRouter();
-  const today = getTodayString();
+  const today = useLocalDateKey();
   const [physicalCondition, setPhysicalCondition] = useState<HealthLevel | null>(null);
   const [mood, setMood] = useState<HealthLevel | null>(null);
   const [memo, setMemo] = useState('');
