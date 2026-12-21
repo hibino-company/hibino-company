@@ -126,18 +126,7 @@ export default function CalendarScreen() {
   const calendarDays = useMemo(() => getMonthDays(displayMonth), [displayMonth]);
   const selectedDateKey = getLocalDateString(selectedDate);
 
-  // ホームの中央＋ボタンから遷移した場合、今日の予定追加フォームを直接開く。
-  useEffect(() => {
-    if (openSchedule !== '1') return;
-    setEditingSchedule(null);
-    setTitle('');
-    setStartTime('');
-    setEndTime('');
-    setLocation('');
-    setMemo('');
-    setIsFormVisible(true);
-    router.setParams({ openSchedule: undefined });
-  }, [openSchedule, router]);
+  const isScheduleFormVisible = isFormVisible || openSchedule === '1';
 
   useEffect(() => {
     let isActive = true;
@@ -184,6 +173,11 @@ export default function CalendarScreen() {
     setEndTime('');
     setLocation('');
     setMemo('');
+  };
+
+  const closeScheduleForm = () => {
+    setIsFormVisible(false);
+    if (openSchedule === '1') router.setParams({ openSchedule: undefined });
   };
 
   const openEditForm = (schedule: Schedule) => {
@@ -243,6 +237,7 @@ export default function CalendarScreen() {
       const items = await getSchedulesByDate(selectedDateKey);
       setSchedules(items);
       setIsFormVisible(false);
+      if (openSchedule === '1') router.setParams({ openSchedule: undefined });
       resetForm();
     } catch (error) {
       console.error('予定の保存に失敗しました。', error);
@@ -506,10 +501,10 @@ export default function CalendarScreen() {
       </ScrollView>
 
       <Modal
-        visible={isFormVisible}
+        visible={isScheduleFormVisible}
         animationType="slide"
         transparent
-        onRequestClose={() => setIsFormVisible(false)}
+        onRequestClose={closeScheduleForm}
       >
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
@@ -519,7 +514,7 @@ export default function CalendarScreen() {
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>{editingSchedule ? '予定を編集' : '予定を追加'}</Text>
-                <Pressable onPress={() => setIsFormVisible(false)} accessibilityRole="button">
+                <Pressable onPress={closeScheduleForm} accessibilityRole="button">
                   <Text style={styles.closeButton}>閉じる</Text>
                 </Pressable>
               </View>
