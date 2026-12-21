@@ -117,27 +117,31 @@ function StickyTask({ task, index, onRemove, trashRef }: {
     });
   }, [drag, onRemove, opacity, rotation, scaleX, scaleY, trashRef]);
 
+  const handlePanMove = useCallback((_event: unknown, gesture: { dx: number; dy: number }) => {
+    if (!isRemoving.current) drag.setValue({ x: gesture.dx, y: gesture.dy });
+  }, [drag]);
+
+  const handlePanRelease = useCallback((_event: unknown, gesture: { dx: number; dy: number }) => {
+    if (isRemoving.current) return;
+    if (gesture.dy > 24 && gesture.dx > -55) {
+      crumpleIntoTrash(gesture.dx, gesture.dy);
+    } else {
+      Animated.spring(drag, {
+        toValue: { x: 0, y: 0 },
+        useNativeDriver: true,
+        speed: 22,
+        bounciness: 5,
+      }).start();
+    }
+  }, [crumpleIntoTrash, drag]);
+
   const responder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
       Math.abs(gesture.dx) + Math.abs(gesture.dy) > 8,
     onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_event, gesture) => {
-      if (!isRemoving.current) drag.setValue({ x: gesture.dx, y: gesture.dy });
-    },
-    onPanResponderRelease: (_event, gesture) => {
-      if (isRemoving.current) return;
-      if (gesture.dy > 24 && gesture.dx > -55) {
-        crumpleIntoTrash(gesture.dx, gesture.dy);
-      } else {
-        Animated.spring(drag, {
-          toValue: { x: 0, y: 0 },
-          useNativeDriver: true,
-          speed: 22,
-          bounciness: 5,
-        }).start();
-      }
-    },
-  }), [crumpleIntoTrash, drag]);
+    onPanResponderMove: handlePanMove,
+    onPanResponderRelease: handlePanRelease,
+  }), [handlePanMove, handlePanRelease]);
 
   const rotate = rotation.interpolate({
     inputRange: [0, 1, 2, 4],
@@ -223,7 +227,7 @@ function Whiteboard({ dateKey }: { dateKey: string }) {
         allItems.filter(task => !task.isCompleted && (task.dueDate === null || task.dueDate > todayString)),
       );
       setTodaySchedules(scheduleItems);
-    } catch (error) {
+    } catch {
       Alert.alert('読み込みエラー', 'ホワイトボードのタスクを読み込めませんでした。');
     }
   }, [dateKey]);
