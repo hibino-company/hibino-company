@@ -208,7 +208,7 @@ function Whiteboard({ dateKey }: { dateKey: string }) {
   const [todaySchedules, setTodaySchedules] = useState<Schedule[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const trashRef = useRef<React.ElementRef<typeof View>>(null);
-  const rotation = useRef(new Animated.Value(0)).current;
+  const [rotation] = useState(() => new Animated.Value(0));
 
   const loadBoardTasks = useCallback(async () => {
     try {
