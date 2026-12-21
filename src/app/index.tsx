@@ -4,6 +4,7 @@ import {
   Animated,
   Easing,
   Image,
+  Modal,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -425,31 +426,90 @@ function OfficeForeground({ dateKey }: { dateKey: string }) {
 
 function BottomNavigation() {
   const router = useRouter();
+  const [isAddMenuVisible, setIsAddMenuVisible] = useState(false);
   const items = [
     { label: 'ホーム', icon: '⌂', route: '/', active: true, primary: false },
     { label: 'カレンダー', icon: '▦', route: '/calendar', active: false, primary: false },
-    { label: '予定追加', icon: '+', route: '/calendar?openSchedule=1', active: false, primary: true },
+    { label: '記録を追加', icon: '+', route: null, active: false, primary: true },
     { label: '社員', icon: '♧', route: '/staff', active: false, primary: false },
     { label: 'あしあと', icon: '⋯', route: '/footprints', active: false, primary: false },
   ] as const;
+
+  const openRecord = (route: '/calendar?openSchedule=1' | '/records' | '/health') => {
+    setIsAddMenuVisible(false);
+    router.push(route);
+  };
+
   return (
-    <View style={styles.bottomNav}>
-      {items.map(item => (
-        <Pressable
-          key={item.label}
-          accessibilityRole="button"
-          accessibilityLabel={item.label}
-          onPress={() => router.push(item.route)}
-          style={styles.navItem}
-        >
-          <View style={[styles.navIcon, item.primary && styles.navPrimary, item.active && styles.navActive]}>
-            {item.primary ? <View pointerEvents="none" style={styles.navPrimaryHighlight} /> : null}
-            <Text style={[styles.navIconText, item.primary && styles.navPrimaryText]}>{item.icon}</Text>
-          </View>
-          <Text style={[styles.navLabel, item.active && styles.navLabelActive]}>{item.label}</Text>
+    <>
+      <Modal
+        visible={isAddMenuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsAddMenuVisible(false)}
+      >
+        <Pressable style={styles.addMenuBackdrop} onPress={() => setIsAddMenuVisible(false)}>
+          <Pressable style={styles.addMenuCard} onPress={() => undefined}>
+            <View style={styles.addMenuHeader}>
+              <View>
+                <Text style={styles.addMenuEyebrow}>QUICK ADD</Text>
+                <Text style={styles.addMenuTitle}>何を記録しますか？</Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="閉じる"
+                onPress={() => setIsAddMenuVisible(false)}
+                style={styles.addMenuClose}
+              >
+                <Text style={styles.addMenuCloseText}>×</Text>
+              </Pressable>
+            </View>
+            <Pressable accessibilityRole="button" onPress={() => openRecord('/calendar?openSchedule=1')} style={styles.addMenuOption}>
+              <Text style={styles.addMenuOptionIcon}>▦</Text>
+              <View style={styles.addMenuOptionText}>
+                <Text style={styles.addMenuOptionTitle}>予定</Text>
+                <Text style={styles.addMenuOptionDescription}>日時や場所を決めて予定を追加</Text>
+              </View>
+              <Text style={styles.addMenuArrow}>›</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => openRecord('/records')} style={styles.addMenuOption}>
+              <Text style={styles.addMenuOptionIcon}>✓</Text>
+              <View style={styles.addMenuOptionText}>
+                <Text style={styles.addMenuOptionTitle}>タスク</Text>
+                <Text style={styles.addMenuOptionDescription}>やることや期限を登録</Text>
+              </View>
+              <Text style={styles.addMenuArrow}>›</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => openRecord('/health')} style={styles.addMenuOption}>
+              <Text style={styles.addMenuOptionIcon}>♡</Text>
+              <View style={styles.addMenuOptionText}>
+                <Text style={styles.addMenuOptionTitle}>体調・気分</Text>
+                <Text style={styles.addMenuOptionDescription}>今日のコンディションを記録</Text>
+              </View>
+              <Text style={styles.addMenuArrow}>›</Text>
+            </Pressable>
+          </Pressable>
         </Pressable>
-      ))}
-    </View>
+      </Modal>
+
+      <View style={styles.bottomNav}>
+        {items.map(item => (
+          <Pressable
+            key={item.label}
+            accessibilityRole="button"
+            accessibilityLabel={item.label}
+            onPress={() => item.primary ? setIsAddMenuVisible(true) : item.route && router.push(item.route)}
+            style={styles.navItem}
+          >
+            <View style={[styles.navIcon, item.primary && styles.navPrimary, item.active && styles.navActive]}>
+              {item.primary ? <View pointerEvents="none" style={styles.navPrimaryHighlight} /> : null}
+              <Text style={[styles.navIconText, item.primary && styles.navPrimaryText]}>{item.icon}</Text>
+            </View>
+            <Text style={[styles.navLabel, item.active && styles.navLabelActive]}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
   );
 }
 
@@ -1066,6 +1126,99 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: COLORS.ink,
+  },
+  addMenuBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    paddingHorizontal: 16,
+    paddingBottom: 82,
+    backgroundColor: 'rgba(25, 22, 16, 0.28)',
+  },
+  addMenuCard: {
+    backgroundColor: '#FFFEF8',
+    borderRadius: 22,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: '#E8DFCE',
+    shadowColor: '#5C4A24',
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
+  },
+  addMenuHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  addMenuEyebrow: {
+    color: '#9A8248',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.8,
+  },
+  addMenuTitle: {
+    color: COLORS.ink,
+    fontSize: 19,
+    fontWeight: '800',
+    marginTop: 3,
+  },
+  addMenuClose: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F5EFDF',
+  },
+  addMenuCloseText: {
+    color: COLORS.ink,
+    fontSize: 24,
+    lineHeight: 27,
+  },
+  addMenuOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 68,
+    paddingHorizontal: 12,
+    marginTop: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#EFE6D4',
+    backgroundColor: '#FFFCF4',
+  },
+  addMenuOptionIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    overflow: 'hidden',
+    backgroundColor: '#FFE9A6',
+    color: '#66501A',
+    fontSize: 22,
+    fontWeight: '800',
+    lineHeight: 40,
+    marginRight: 12,
+  },
+  addMenuOptionText: {
+    flex: 1,
+  },
+  addMenuOptionTitle: {
+    color: COLORS.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  addMenuOptionDescription: {
+    color: '#817766',
+    fontSize: 11,
+    marginTop: 3,
+  },
+  addMenuArrow: {
+    color: '#9A8248',
+    fontSize: 25,
+    marginLeft: 8,
   },
   bottomNav: {
     position: 'absolute',
