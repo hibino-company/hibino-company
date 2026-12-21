@@ -13,7 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { createSchedule, deleteSchedule, getSchedulesByDate, updateSchedule } from '@/lib/database/schedules';
 import { createTask, getTasksByDate, updateTask } from '@/lib/database/tasks';
 import type { Task, TaskCategory } from '@/types/task';
@@ -76,6 +76,7 @@ function sameDate(a: Date, b: Date) {
 
 export default function CalendarScreen() {
   const router = useRouter();
+  const { openSchedule } = useLocalSearchParams<{ openSchedule?: string }>();
   const todayKey = useLocalDateKey();
   const today = useMemo(() => new Date(`${todayKey}T00:00:00`), [todayKey]);
   const previousTodayKey = useRef(todayKey);
@@ -124,6 +125,19 @@ export default function CalendarScreen() {
 
   const calendarDays = useMemo(() => getMonthDays(displayMonth), [displayMonth]);
   const selectedDateKey = getLocalDateString(selectedDate);
+
+  // ホームの中央＋ボタンから遷移した場合、今日の予定追加フォームを直接開く。
+  useEffect(() => {
+    if (openSchedule !== '1') return;
+    setEditingSchedule(null);
+    setTitle('');
+    setStartTime('');
+    setEndTime('');
+    setLocation('');
+    setMemo('');
+    setIsFormVisible(true);
+    router.setParams({ openSchedule: undefined });
+  }, [openSchedule, router]);
 
   useEffect(() => {
     let isActive = true;
