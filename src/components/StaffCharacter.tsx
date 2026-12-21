@@ -30,11 +30,11 @@ export default function StaffCharacter({
   resting,
   registerTouch,
 }: StaffCharacterProps) {
-  const sx = useRef(new Animated.Value(1)).current;
-  const sy = useRef(new Animated.Value(1)).current;
-  const ty = useRef(new Animated.Value(0)).current;
-  const breath = useRef(new Animated.Value(0)).current;
-  const blink = useRef(new Animated.Value(1)).current;
+  const [sx] = useState(() => new Animated.Value(1));
+  const [sy] = useState(() => new Animated.Value(1));
+  const [ty] = useState(() => new Animated.Value(0));
+  const [breath] = useState(() => new Animated.Value(0));
+  const [blink] = useState(() => new Animated.Value(1));
   const [line, setLine] = useState<string | null>(null);
   const pinched = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
