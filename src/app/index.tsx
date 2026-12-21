@@ -428,7 +428,7 @@ function BottomNavigation() {
   const items = [
     { label: 'ホーム', icon: '⌂', route: '/', active: true, primary: false },
     { label: 'カレンダー', icon: '▦', route: '/calendar', active: false, primary: false },
-    { label: '記録', icon: '+', route: '/records', active: false, primary: true },
+    { label: '予定追加', icon: '+', route: '/calendar?openSchedule=1', active: false, primary: true },
     { label: '社員', icon: '♧', route: '/staff', active: false, primary: false },
     { label: 'あしあと', icon: '⋯', route: '/footprints', active: false, primary: false },
   ] as const;
