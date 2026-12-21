@@ -256,7 +256,7 @@ function Whiteboard({ dateKey }: { dateKey: string }) {
       // ゴミ箱に入れたタスクは削除せず、完了履歴として保存する。
       await setTaskCompleted(task.id, true);
       await loadBoardTasks();
-    } catch (error) {
+    } catch {
       Alert.alert('更新エラー', 'タスクを完了にできませんでした。');
     }
   };
