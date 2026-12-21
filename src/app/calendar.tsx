@@ -68,6 +68,79 @@ function getMonthDays(date: Date) {
   });
 }
 
+function TimeWheel({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+  const hourScroll = useRef<ScrollView>(null);
+  const minuteScroll = useRef<ScrollView>(null);
+  const [hourText, minuteText] = (value || '09:00').split(':');
+  const selectedHour = Math.min(23, Math.max(0, Number(hourText) || 0));
+  const selectedMinute = Math.round((Number(minuteText) || 0) / 5) * 5 % 60;
+  const hours = Array.from({ length: 24 }, (_, index) => index);
+  const minutes = Array.from({ length: 12 }, (_, index) => index * 5);
+
+  useEffect(() => {
+    hourScroll.current?.scrollTo({ y: selectedHour * 40, animated: false });
+    minuteScroll.current?.scrollTo({ y: (selectedMinute / 5) * 40, animated: false });
+  }, [selectedHour, selectedMinute]);
+
+  const updateHour = (offset: number) => {
+    const hour = hours[Math.min(23, Math.max(0, Math.round(offset / 40)))];
+    onChange(`${String(hour).padStart(2, '0')}:${String(selectedMinute).padStart(2, '0')}`);
+  };
+  const updateMinute = (offset: number) => {
+    const minute = minutes[Math.min(11, Math.max(0, Math.round(offset / 40)))];
+    onChange(`${String(selectedHour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+  };
+
+  return (
+    <View style={styles.timePicker}>
+      <Text style={styles.timePickerLabel}>{label}</Text>
+      <View style={styles.timeWheelGroup}>
+        <View style={styles.timeWheelColumn}>
+          <ScrollView
+            ref={hourScroll}
+            style={styles.timeWheel}
+            contentContainerStyle={styles.timeWheelContent}
+            showsVerticalScrollIndicator={false}
+            snapToInterval={40}
+            decelerationRate="fast"
+            onMomentumScrollEnd={(event) => updateHour(event.nativeEvent.contentOffset.y)}
+          >
+            {hours.map((hour) => (
+              <View key={hour} style={styles.timeWheelItem}>
+                <Text style={[styles.timeWheelText, hour === selectedHour && styles.timeWheelSelected]}>
+                  {String(hour).padStart(2, '0')}
+                </Text>
+              </View>
+            ))}
+          </ScrollView>
+          <Text style={styles.timeWheelUnit}>時</Text>
+        </View>
+        <Text style={styles.timeSeparator}>:</Text>
+        <View style={styles.timeWheelColumn}>
+          <ScrollView
+            ref={minuteScroll}
+            style={styles.timeWheel}
+            contentContainerStyle={styles.timeWheelContent}
+            showsVerticalScrollIndicator={false}
+            snapToInterval={40}
+            decelerationRate="fast"
+            onMomentumScrollEnd={(event) => updateMinute(event.nativeEvent.contentOffset.y)}
+          >
+            {minutes.map((minute) => (
+              <View key={minute} style={styles.timeWheelItem}>
+                <Text style={[styles.timeWheelText, minute === selectedMinute && styles.timeWheelSelected]}>
+                  {String(minute).padStart(2, '0')}
+                </Text>
+              </View>
+            ))}
+          </ScrollView>
+          <Text style={styles.timeWheelUnit}>分</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 function sameDate(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear()
     && a.getMonth() === b.getMonth()
@@ -117,8 +190,8 @@ export default function CalendarScreen() {
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
   const [title, setTitle] = useState('');
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
+  const [startTime, setStartTime] = useState('09:00');
+  const [endTime, setEndTime] = useState('10:00');
   const [location, setLocation] = useState('');
   const [memo, setMemo] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -169,8 +242,8 @@ export default function CalendarScreen() {
   const resetForm = () => {
     setEditingSchedule(null);
     setTitle('');
-    setStartTime('');
-    setEndTime('');
+    setStartTime('09:00');
+    setEndTime('10:00');
     setLocation('');
     setMemo('');
   };
@@ -183,8 +256,8 @@ export default function CalendarScreen() {
   const openEditForm = (schedule: Schedule) => {
     setEditingSchedule(schedule);
     setTitle(schedule.title);
-    setStartTime(schedule.startTime ?? '');
-    setEndTime(schedule.endTime ?? '');
+    setStartTime(schedule.startTime ?? '09:00');
+    setEndTime(schedule.endTime ?? '10:00');
     setLocation(schedule.location ?? '');
     setMemo(schedule.memo ?? '');
     setIsFormVisible(true);
@@ -530,27 +603,13 @@ export default function CalendarScreen() {
                 maxLength={80}
               />
 
-              <Text style={styles.inputLabel}>開始時刻</Text>
-              <TextInput
-                value={startTime}
-                onChangeText={setStartTime}
-                placeholder="例：09:00"
-                placeholderTextColor="#B5AC9D"
-                style={styles.textInput}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-              />
-
-              <Text style={styles.inputLabel}>終了時刻</Text>
-              <TextInput
-                value={endTime}
-                onChangeText={setEndTime}
-                placeholder="例：10:00"
-                placeholderTextColor="#B5AC9D"
-                style={styles.textInput}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-              />
+              <Text style={styles.inputLabel}>時刻</Text>
+              <View style={styles.timePickerCard}>
+                <TimeWheel label="開始" value={startTime} onChange={setStartTime} />
+                <View style={styles.timePickerDivider} />
+                <TimeWheel label="終了" value={endTime} onChange={setEndTime} />
+              </View>
+              <Text style={styles.timePickerHint}>上下にスクロールして、5分刻みで選べます。</Text>
 
               <Text style={styles.inputLabel}>場所</Text>
               <TextInput
@@ -1106,6 +1165,81 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     color: COLORS.ink,
     fontSize: 14,
+  },
+  timePickerCard: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.paper,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    marginTop: 2,
+  },
+  timePicker: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  timePickerLabel: {
+    color: COLORS.muted,
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+  timeWheelGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeWheelColumn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  timeWheel: {
+    height: 120,
+    width: 48,
+  },
+  timeWheelContent: {
+    paddingVertical: 40,
+  },
+  timeWheelItem: {
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeWheelText: {
+    color: '#B5AC9D',
+    fontSize: 19,
+    fontWeight: '600',
+  },
+  timeWheelSelected: {
+    color: COLORS.ink,
+    fontSize: 23,
+    fontWeight: '900',
+  },
+  timeWheelUnit: {
+    color: COLORS.muted,
+    fontSize: 12,
+    marginLeft: 2,
+  },
+  timeSeparator: {
+    color: COLORS.ink,
+    fontSize: 22,
+    fontWeight: '800',
+    marginHorizontal: 3,
+    marginTop: 1,
+  },
+  timePickerDivider: {
+    width: 1,
+    backgroundColor: COLORS.line,
+    marginHorizontal: 8,
+    alignSelf: 'stretch',
+  },
+  timePickerHint: {
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 7,
+    marginBottom: 4,
   },
   memoInput: {
     minHeight: 84,
