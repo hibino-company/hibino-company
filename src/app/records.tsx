@@ -327,7 +327,7 @@ export default function RecordsScreen() {
 
           <Text style={styles.label}>期限（なくてもOK）</Text>
           <View style={styles.dateRow}>
-            <Pressable onPress={openDatePicker} style={styles.dateButton}>
+            <Pressable onPress={() => openDatePicker()} style={styles.dateButton}>
               <Text style={styles.dateButtonText}>
                 {dueDate ? dueDate.replace(/-/g, ' / ') : '日付を選択する'}
               </Text>
