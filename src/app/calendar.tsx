@@ -96,6 +96,7 @@ function TimeWheel({ value, onChange, label }: { value: string; onChange: (value
       <Text style={styles.timePickerLabel}>{label}</Text>
       <View style={styles.timeWheelGroup}>
         <View style={styles.timeWheelColumn}>
+          <Text style={styles.timeWheelUnit}>時</Text>
           <ScrollView
             ref={hourScroll}
             style={styles.timeWheel}
@@ -113,10 +114,10 @@ function TimeWheel({ value, onChange, label }: { value: string; onChange: (value
               </View>
             ))}
           </ScrollView>
-          <Text style={styles.timeWheelUnit}>時</Text>
         </View>
         <Text style={styles.timeSeparator}>:</Text>
         <View style={styles.timeWheelColumn}>
+          <Text style={styles.timeWheelUnit}>分</Text>
           <ScrollView
             ref={minuteScroll}
             style={styles.timeWheel}
@@ -134,7 +135,6 @@ function TimeWheel({ value, onChange, label }: { value: string; onChange: (value
               </View>
             ))}
           </ScrollView>
-          <Text style={styles.timeWheelUnit}>分</Text>
         </View>
       </View>
     </View>
@@ -1192,12 +1192,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeWheelColumn: {
-    flexDirection: 'row',
+    width: 56,
+    flexDirection: 'column',
     alignItems: 'center',
+    flexShrink: 0,
   },
   timeWheel: {
     height: 120,
-    width: 48,
+    width: 56,
   },
   timeWheelContent: {
     paddingVertical: 40,
