@@ -81,7 +81,7 @@ export default function HealthScreen() {
       setMemo('');
       await loadRecords();
       Alert.alert('保存しました', '今日の記録を追加しました。');
-    } catch (error) {
+    } catch {
       Alert.alert('保存エラー', '健康記録を保存できませんでした。');
     } finally {
       setSaving(false);
