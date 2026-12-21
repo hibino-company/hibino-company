@@ -147,7 +147,7 @@ export default function RecordsScreen() {
       setMemo('');
       await loadTasks();
       Alert.alert('保存しました', 'タスクを追加しました。');
-    } catch (error) {
+    } catch {
       Alert.alert('保存エラー', 'タスクを保存できませんでした。');
     } finally {
       setSaving(false);
@@ -179,7 +179,7 @@ export default function RecordsScreen() {
       setEditingTask(null);
       await loadTasks();
       Alert.alert('保存しました', 'タスクを更新しました。');
-    } catch (error) {
+    } catch {
       Alert.alert('更新エラー', 'タスクを更新できませんでした。');
     } finally {
       setSavingEdit(false);
@@ -198,7 +198,7 @@ export default function RecordsScreen() {
             await deleteTask(editingTask.id);
             setEditingTask(null);
             await loadTasks();
-          } catch (error) {
+          } catch {
             Alert.alert('削除エラー', 'タスクを削除できませんでした。');
           }
         },
@@ -210,7 +210,7 @@ export default function RecordsScreen() {
     try {
       await setTaskCompleted(task.id, !task.isCompleted);
       await loadTasks();
-    } catch (error) {
+    } catch {
       Alert.alert('更新エラー', 'タスクの状態を変更できませんでした。');
     }
   };
