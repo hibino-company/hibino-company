@@ -31,7 +31,7 @@ export default function SettingsScreen() {
               Alert.alert('削除しました', '端末内のデータをすべて削除しました。', [
                 { text: 'OK', onPress: () => router.replace('/') },
               ]);
-            } catch (error) {
+            } catch {
               Alert.alert('削除エラー', 'データを削除できませんでした。もう一度お試しください。');
             } finally {
               setDeleting(false);
