@@ -57,32 +57,6 @@ function formatJapaneseDate(date: Date) {
   }).format(date);
 }
 
-function Header() {
-  const today = useMemo(() => formatJapaneseDate(new Date()), []);
-  return (
-    <View style={styles.header}>
-      <View>
-        <Text style={styles.headerEyebrow}>HIBINO COMPANY</Text>
-        <Text style={styles.dateText}>{today}</Text>
-      </View>
-    </View>
-  );
-}
-
-function SecretaryGreeting() {
-  return (
-    <View style={styles.greetingRow}>
-      <View style={styles.greetingAvatar}>
-        <Text style={styles.greetingAvatarFace}>••</Text>
-      </View>
-      <View style={styles.greetingBubble}>
-        <Text style={styles.greetingName}>秘書</Text>
-        <Text style={styles.greetingText}>おはようございます。本日の予定を確認いたしましょう。</Text>
-      </View>
-    </View>
-  );
-}
-
 function StickyTask({ task, index, onRemove, trashRef }: {
   task: Task;
   index: number;
