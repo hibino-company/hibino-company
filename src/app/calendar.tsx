@@ -69,8 +69,8 @@ function getMonthDays(date: Date) {
 }
 
 function TimeWheel({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  const hourScroll = useRef<ScrollView>(null);
-  const minuteScroll = useRef<ScrollView>(null);
+  const hourScroll = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const minuteScroll = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const [hourText, minuteText] = (value || '09:00').split(':');
   const selectedHour = Math.min(23, Math.max(0, Number(hourText) || 0));
   const selectedMinute = Math.round((Number(minuteText) || 0) / 5) * 5 % 60;
