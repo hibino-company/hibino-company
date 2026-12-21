@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -47,7 +47,7 @@ export default function HealthScreen() {
   const loadRecords = useCallback(async () => {
     try {
       setRecords(await getHealthRecordsByDate(today));
-    } catch (error) {
+    } catch {
       Alert.alert('読み込みエラー', '健康記録を読み込めませんでした。');
     }
   }, [today]);
