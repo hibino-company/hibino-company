@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
@@ -69,11 +69,12 @@ function StickyTask({ task, index, onRemove, trashRef }: {
   const [scaleY] = useState(() => new Animated.Value(1));
   const [opacity] = useState(() => new Animated.Value(1));
   const [rotation] = useState(() => new Animated.Value(0));
-  const isRemoving = useRef(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [pendingRemoval, setPendingRemoval] = useState<{ x: number; y: number } | null>(null);
 
   const crumpleIntoTrash = useCallback((startX = 0, startY = 0) => {
-    if (isRemoving.current) return;
-    isRemoving.current = true;
+    if (isRemoving) return;
+    setIsRemoving(true);
 
     // 画面上の付箋とゴミ箱の中心を測り、付箋ごとの移動距離を求める。
     const animateToTrash = (targetX: number, targetY: number) => {
@@ -115,16 +116,16 @@ function StickyTask({ task, index, onRemove, trashRef }: {
         animateToTrash(targetX, targetY);
       });
     });
-  }, [drag, onRemove, opacity, rotation, scaleX, scaleY, trashRef]);
+  }, [drag, isRemoving, onRemove, opacity, rotation, scaleX, scaleY, trashRef]);
 
   const handlePanMove = useCallback((_event: unknown, gesture: { dx: number; dy: number }) => {
-    if (!isRemoving.current) drag.setValue({ x: gesture.dx, y: gesture.dy });
-  }, [drag]);
+    if (!isRemoving) drag.setValue({ x: gesture.dx, y: gesture.dy });
+  }, [drag, isRemoving]);
 
   const handlePanRelease = useCallback((_event: unknown, gesture: { dx: number; dy: number }) => {
-    if (isRemoving.current) return;
+    if (isRemoving) return;
     if (gesture.dy > 24 && gesture.dx > -55) {
-      crumpleIntoTrash(gesture.dx, gesture.dy);
+      setPendingRemoval({ x: gesture.dx, y: gesture.dy });
     } else {
       Animated.spring(drag, {
         toValue: { x: 0, y: 0 },
@@ -133,7 +134,11 @@ function StickyTask({ task, index, onRemove, trashRef }: {
         bounciness: 5,
       }).start();
     }
-  }, [crumpleIntoTrash, drag]);
+  }, [drag, isRemoving]);
+
+  useEffect(() => {
+    if (pendingRemoval) crumpleIntoTrash(pendingRemoval.x, pendingRemoval.y);
+  }, [crumpleIntoTrash, pendingRemoval]);
 
   const responder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
