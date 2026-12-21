@@ -374,6 +374,8 @@ function OfficeStaffLayer({ width, row }: { width: number; row: 'back' | 'front'
 // モニターとホワイトボードは、すべての家具画像より手前に配置する。
 function OfficeForeground({ dateKey }: { dateKey: string }) {
   const router = useRouter();
+  // dateKey は端末ローカル日付。フックの更新に合わせて表示も0時に切り替わる。
+  const today = formatJapaneseDate(new Date(`${dateKey}T00:00:00`));
   return (
     <View style={styles.officeFrame}>
       {/* モニター内に秘書の案内・通知・設定をまとめる。 */}
@@ -388,6 +390,7 @@ function OfficeForeground({ dateKey }: { dateKey: string }) {
             </View>
             <View style={styles.monitorGreetingBubble}>
               <Text style={styles.monitorSecretaryName}>秘書</Text>
+              <Text style={styles.monitorDate} numberOfLines={1}>{today}</Text>
               <Text style={styles.monitorMessage} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>おはようございます、社長！</Text>
               <Text style={styles.monitorSubMessage} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72}>本日もよろしくお願いいたします。</Text>
             </View>
@@ -749,6 +752,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 15,
     fontWeight: '800',
+  },
+  monitorDate: {
+    color: '#6F695D',
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: '700',
   },
   monitorMessage: {
     color: COLORS.ink,
