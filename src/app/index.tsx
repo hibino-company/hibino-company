@@ -72,9 +72,7 @@ function StickyTask({ task, index, onRemove, trashRef }: {
   const [isRemoving, setIsRemoving] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<{ x: number; y: number } | null>(null);
 
-  const crumpleIntoTrash = useCallback((startX = 0, startY = 0, alreadyRemoving = false) => {
-    if (isRemoving && !alreadyRemoving) return;
-    if (!isRemoving) setIsRemoving(true);
+  const animateIntoTrash = useCallback((startX = 0, startY = 0) => {
 
     // 画面上の付箋とゴミ箱の中心を測り、付箋ごとの移動距離を求める。
     const animateToTrash = (targetX: number, targetY: number) => {
@@ -116,7 +114,7 @@ function StickyTask({ task, index, onRemove, trashRef }: {
         animateToTrash(targetX, targetY);
       });
     });
-  }, [drag, isRemoving, onRemove, opacity, rotation, scaleX, scaleY, trashRef]);
+  }, [drag, onRemove, opacity, rotation, scaleX, scaleY, trashRef]);
 
   const handlePanMove = useCallback((_event: unknown, gesture: { dx: number; dy: number }) => {
     if (!isRemoving) drag.setValue({ x: gesture.dx, y: gesture.dy });
@@ -138,8 +136,8 @@ function StickyTask({ task, index, onRemove, trashRef }: {
   }, [drag, isRemoving]);
 
   useEffect(() => {
-    if (pendingRemoval) crumpleIntoTrash(pendingRemoval.x, pendingRemoval.y, true);
-  }, [crumpleIntoTrash, pendingRemoval]);
+    if (pendingRemoval) animateIntoTrash(pendingRemoval.x, pendingRemoval.y);
+  }, [animateIntoTrash, pendingRemoval]);
 
   const responder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
@@ -187,7 +185,10 @@ function StickyTask({ task, index, onRemove, trashRef }: {
       <Pressable
         onPress={(event) => {
           event.stopPropagation();
-          crumpleIntoTrash();
+          if (!isRemoving) {
+            setIsRemoving(true);
+            animateIntoTrash();
+          }
         }}
         style={[
           styles.boardStickyNote,
