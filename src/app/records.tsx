@@ -80,14 +80,24 @@ export default function RecordsScreen() {
   const loadTasks = useCallback(async () => {
     try {
       setTasks(await getAllTasks());
-    } catch (error) {
+    } catch {
       Alert.alert('読み込みエラー', 'タスクを読み込めませんでした。');
     }
   }, []);
 
   useEffect(() => {
-    loadTasks();
-  }, [loadTasks]);
+    let isActive = true;
+    getAllTasks()
+      .then((items) => {
+        if (isActive) setTasks(items);
+      })
+      .catch(() => {
+        Alert.alert('読み込みエラー', 'タスクを読み込めませんでした。');
+      });
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const formatDate = (date: Date) => {
     const year = date.getFullYear();
