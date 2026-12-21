@@ -90,11 +90,11 @@ function StickyTask({ task, index, onRemove, trashRef }: {
   trashRef: React.RefObject<React.ElementRef<typeof View> | null>;
 }) {
   const noteRef = useRef<React.ElementRef<typeof Animated.View>>(null);
-  const drag = useRef(new Animated.ValueXY()).current;
-  const scaleX = useRef(new Animated.Value(1)).current;
-  const scaleY = useRef(new Animated.Value(1)).current;
-  const opacity = useRef(new Animated.Value(1)).current;
-  const rotation = useRef(new Animated.Value(0)).current;
+  const [drag] = useState(() => new Animated.ValueXY());
+  const [scaleX] = useState(() => new Animated.Value(1));
+  const [scaleY] = useState(() => new Animated.Value(1));
+  const [opacity] = useState(() => new Animated.Value(1));
+  const [rotation] = useState(() => new Animated.Value(0));
   const isRemoving = useRef(false);
 
   const crumpleIntoTrash = useCallback((startX = 0, startY = 0) => {
