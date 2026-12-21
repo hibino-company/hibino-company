@@ -62,7 +62,7 @@ export default function FootprintsScreen() {
       setHealthRecords(healthItems);
       setTasks(taskItems);
       setSchedules(scheduleItems);
-    } catch (error) {
+    } catch {
       Alert.alert('読み込みエラー', '過去の記録を読み込めませんでした。');
     } finally {
       setLoading(false);
